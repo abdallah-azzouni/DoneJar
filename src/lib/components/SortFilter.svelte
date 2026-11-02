@@ -99,8 +99,8 @@
 				{#each sortOptions as option (option.key)}
 					<button
 						class="rounded px-2 py-1 text-left text-lg {activeSortKey === option.key
-							? 'bg-gray-200 font-bold'
-							: 'hover:bg-gray-100'}"
+							? 'bg-gray-200 font-bold dark:bg-gray-600'
+							: 'hover:bg-gray-100 dark:hover:bg-gray-700'}"
 						onclick={() => toggleSort(option.key)}
 						role="menuitem"
 					>
@@ -121,12 +121,12 @@
 							class={filter.type === 'swatch'
 								? 'size-7 rounded-full border-2 transition-transform ' +
 									((activeFilters[filter.key] ?? []).includes(opt)
-										? 'scale-110 border-black'
-										: 'border-gray-300 hover:border-gray-400')
+										? 'scale-110 border-black dark:border-white'
+										: 'border-gray-300 hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500')
 								: 'rounded px-2 py-1 text-left text-lg ' +
 									((activeFilters[filter.key] ?? []).includes(opt)
-										? 'bg-gray-200 font-bold'
-										: 'hover:bg-gray-100')}
+										? 'bg-gray-200 font-bold dark:bg-gray-600'
+										: 'hover:bg-gray-100 dark:hover:bg-gray-700')}
 							style={filter.type === 'swatch' ? `background-color: ${opt}` : undefined}
 							onclick={() => toggleFilter(filter.key, opt)}
 							role="menuitem"

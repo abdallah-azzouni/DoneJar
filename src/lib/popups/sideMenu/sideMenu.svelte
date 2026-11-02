@@ -113,7 +113,7 @@
 		</button>
 	{:else}
 		<button
-			class="doodle-border mb-4 w-full rounded-lg bg-white p-2 text-left font-patrick-hand text-xl"
+			class="doodle-border mb-4 w-full rounded-lg bg-panel p-2 text-left font-patrick-hand text-xl"
 			onclick={() => {
 				sideMenuStore.close();
 				goto(resolve('/auth/login'));

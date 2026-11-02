@@ -276,12 +276,12 @@
 
 {#snippet dropOverlay()}
 	<div
-		class="pointer-events-none absolute inset-0 z-40 m-1.5 rounded-xl border-2 border-dashed border-black/20 bg-[#f1ebd9]/50 backdrop-blur-[1px] transition-all duration-150"
+		class="pointer-events-none absolute inset-0 z-40 m-1.5 rounded-xl border-2 border-dashed border-black/20 bg-[#f1ebd9]/50 backdrop-blur-[1px] transition-all duration-150 dark:border-white/20 dark:bg-black/50"
 	>
 		<span
-			class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center font-patrick-hand text-lg font-bold tracking-wide text-black/40"
+			class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center font-patrick-hand text-lg font-bold tracking-wide text-black/40 dark:text-[#f1ebd9]"
 		>
-			Drop notes here
+			Drop note here
 		</span>
 	</div>
 {/snippet}
@@ -444,7 +444,7 @@
 						</div>
 
 						<!-- Scrollable Note Grid Container -->
-						<div class="doodle-border relative mt-4 w-full flex-1 overflow-y-auto bg-white">
+						<div class="doodle-border relative mt-4 w-full flex-1 overflow-y-auto bg-panel">
 							<div class="relative min-h-full w-full">
 								{#if column.id === hoveredColumnId}{@render dropOverlay()}{/if}
 

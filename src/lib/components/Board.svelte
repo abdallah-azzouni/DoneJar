@@ -100,15 +100,18 @@
 	});
 
 	// Sort & Filter
-	let availableColors = $derived.by(() => {
-		const colors = new SvelteSet<string>();
+	let availableColorsByColumn = $derived.by(() => {
+		const map = new Map<string, string[]>();
 		for (const col of columns) {
+			const colors = new Set<string>();
 			for (const note of col.notes) {
 				if (note.color) colors.add(note.color);
 			}
+			map.set(col.id, Array.from(colors));
 		}
-		return Array.from(colors);
+		return map;
 	});
+
 	const columnItems = $derived.by(() => {
 		return columns.map((col) => {
 			if (col.specialType === 'jar') return col; // Skip filtering for jar column
@@ -393,7 +396,7 @@
 							<SortFilter
 								activeSortKey={column.sortKey}
 								activeFilters={column.filters}
-								colorOptions={availableColors}
+								colorOptions={availableColorsByColumn.get(column.id) ?? []}
 								onSettingsChanged={(newFilters, newSortKey) =>
 									updateColumnSettings(column.id, newSortKey, newFilters)}
 							/>
@@ -437,7 +440,7 @@
 							<SortFilter
 								activeSortKey={column.sortKey}
 								activeFilters={column.filters}
-								colorOptions={availableColors}
+								colorOptions={availableColorsByColumn.get(column.id) ?? []}
 								onSettingsChanged={(newFilters, newSortKey) =>
 									updateColumnSettings(column.id, newSortKey, newFilters)}
 							/>

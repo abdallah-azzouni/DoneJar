@@ -30,6 +30,8 @@
 		})
 	);
 
+	const isCustomColor = $derived(!DEFAULT_MENU_COLORS.includes(workingNote.color));
+
 	let original_description = $state('');
 
 	let showDatePicker = $state(false);
@@ -490,32 +492,41 @@
 							<span class="mb-1 block">Color</span>
 							<div class="flex gap-1 p-1">
 								{#if !readOnly}
-									{#each DEFAULT_MENU_COLORS as paletteColor (paletteColor)}
-										<button
-											type="button"
-											class="size-10 rounded-xl border-2 border-black transition-all"
-											style:background-color={paletteColor}
-											class:border-4={workingNote.color === paletteColor}
-											onclick={() => (workingNote.color = paletteColor)}
-											title="Select color {paletteColor}"
-										>
-										</button>
-									{/each}
+									<div class="grid grid-cols-[repeat(4,auto)_auto] justify-start gap-2">
+										{#each DEFAULT_MENU_COLORS as paletteColor (paletteColor)}
+											<button
+												type="button"
+												class="size-9 rounded-xl border-2 border-black transition-all hover:scale-110 active:scale-100 dark:border-white"
+												style:background-color={paletteColor}
+												class:border-4={workingNote.color === paletteColor}
+												onclick={() => (workingNote.color = paletteColor)}
+												title="Select color {paletteColor}"
+											></button>
+										{/each}
 
-									<label
-										class="relative flex size-10 transform cursor-pointer items-center justify-center rounded-full border-2 border-black transition-all hover:scale-110 active:scale-100"
-										style:background-color={workingNote.color}
-										class:border-4={!DEFAULT_MENU_COLORS.includes(workingNote.color)}
-									>
-										<span class="text-m font-bold" style:color={textColorFromHex(workingNote.color)}
-											>+</span
+										<label
+											class="relative col-start-5 row-span-2 row-start-1 flex w-9 cursor-pointer items-center justify-center rounded-xl border-2 border-border-main transition-all hover:scale-105 active:scale-100"
+											class:border-dashed={!isCustomColor}
+											class:hover:bg-black={!isCustomColor}
+											class:border-4={isCustomColor}
+											style:background-color={isCustomColor ? workingNote.color : 'transparent'}
+											title="Pick a custom color"
 										>
-										<input
-											type="color"
-											bind:value={workingNote.color}
-											class="absolute inset-0 cursor-pointer opacity-0"
-										/>
-									</label>
+											<span
+												class="text-xl font-bold"
+												style:color={isCustomColor
+													? textColorFromHex(workingNote.color)
+													: 'var(--text-main)'}
+											>
+												+
+											</span>
+											<input
+												type="color"
+												bind:value={workingNote.color}
+												class="absolute inset-0 size-full cursor-pointer opacity-0"
+											/>
+										</label>
+									</div>
 								{:else}
 									<button
 										type="button"

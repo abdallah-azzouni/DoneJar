@@ -147,11 +147,10 @@
 		<Dialog.Overlay class="fixed inset-0 z-9999 bg-black/50 backdrop-blur-[1px]" />
 		<Dialog.Content
 			interactOutsideBehavior="ignore"
-			class="fixed top-[5%] left-1/2 z-9999 max-h-3/4 max-w-11/12 -translate-x-1/2 justify-self-center rounded-2xl bg-white shadow-lg sm:max-w-2/3 md:max-w-2/5 lg:max-w-1/3 xl:max-w-1/4"
+			class="border-dark-10 bg-background-alt shadow-card fixed top-1/2 left-1/2 z-9999 flex max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border"
 		>
-			<div
-				class="border-dark-10 bg-background-alt shadow-card rounded-15px flex h-full w-full flex-col gap-4 border p-5.5"
-			>
+			<!-- Scrollable body -->
+			<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-5.5 pb-4">
 				<Calendar.Root
 					weekdayFormat="short"
 					fixedWeeks={true}
@@ -172,31 +171,32 @@
 								<CaretRightIcon class="size-6" />
 							</Calendar.NextButton>
 						</Calendar.Header>
+
 						<div class="flex flex-col space-y-4 pt-4 sm:flex-row sm:space-y-0 sm:space-x-4">
 							{#each months as month, i (i)}
 								<Calendar.Grid class="w-full border-collapse space-y-1 select-none">
 									<Calendar.GridHead>
-										<Calendar.GridRow class="mb-1 flex w-full justify-between">
+										<Calendar.GridRow class="mb-1 grid w-full grid-cols-7">
 											{#each weekdays as day, i (i)}
 												<Calendar.HeadCell
-													class="text-muted-foreground w-10 rounded-md text-xs font-normal!"
+													class="text-muted-foreground text-center text-xs font-normal!"
 												>
-													<div>{day.slice(0, 2)}</div>
+													{day.slice(0, 2)}
 												</Calendar.HeadCell>
 											{/each}
 										</Calendar.GridRow>
 									</Calendar.GridHead>
 									<Calendar.GridBody>
 										{#each month.weeks as weekDates, i (i)}
-											<Calendar.GridRow class="flex w-full">
+											<Calendar.GridRow class="grid w-full grid-cols-7">
 												{#each weekDates as date, i (i)}
 													<Calendar.Cell
 														{date}
 														month={month.value}
-														class="relative size-10 p-0! text-center text-sm"
+														class="relative h-10 w-full p-0! text-center text-sm"
 													>
 														<Calendar.Day
-															class="rounded-9px text-foreground hover:border-foreground data-selected:bg-foreground data-disabled:text-foreground/30 data-selected:text-background data-unavailable:text-muted-foreground group relative inline-flex size-10 items-center justify-center border border-transparent bg-transparent p-0 text-sm font-normal whitespace-nowrap data-disabled:pointer-events-none data-outside-month:pointer-events-none data-selected:font-medium data-unavailable:line-through"
+															class="rounded-9px text-foreground hover:border-foreground data-selected:bg-foreground data-disabled:text-foreground/30 data-selected:text-background data-unavailable:text-muted-foreground group relative inline-flex h-10 w-full items-center justify-center border border-transparent bg-transparent p-0 text-sm font-normal whitespace-nowrap data-disabled:pointer-events-none data-outside-month:pointer-events-none data-selected:font-medium data-unavailable:line-through"
 														>
 															<div
 																class="bg-foreground group-data-selected:bg-background absolute top-1.25 hidden size-1 rounded-full group-data-today:block"
@@ -213,17 +213,20 @@
 						</div>
 					{/snippet}
 				</Calendar.Root>
-				<Separator.Root class="bg-dark-10 h-px w-full" />
+
+				<Separator.Root class="bg-dark-10 h-px w-full shrink-0" />
+
 				<Button.Root
-					class="border-dark-10 text-foreground shadow-mini hover:bg-foreground/5 inline-flex h-8 items-center justify-center rounded-md border px-4.25 text-xs font-medium whitespace-nowrap transition-all select-none active:scale-[0.98]"
+					class="border-dark-10 text-foreground shadow-mini hover:bg-foreground/5 inline-flex h-8 shrink-0 items-center justify-center rounded-md border px-4.25 text-xs font-medium whitespace-nowrap transition-all select-none active:scale-[0.98]"
 					onclick={() => {
 						value.hasTime = !value.hasTime;
 					}}
 				>
 					{value.hasTime ? 'Remove time' : 'Include time'}
 				</Button.Root>
+
 				{#if value.hasTime}
-					<div class="flex w-full flex-row items-center justify-center gap-2">
+					<div class="flex w-full shrink-0 flex-row items-center justify-center gap-2">
 						<input
 							type="number"
 							min="1"
@@ -255,8 +258,10 @@
 						</Button.Root>
 					</div>
 				{/if}
-				<Separator.Root class="bg-dark-10 h-px w-full" />
-				<div class="flex w-full flex-row flex-wrap items-center gap-2">
+
+				<Separator.Root class="bg-dark-10 h-px w-full shrink-0" />
+
+				<div class="flex w-full shrink-0 flex-row flex-wrap items-center gap-2">
 					{#each presets as preset (preset.label)}
 						<Button.Root
 							class="border-dark-10 text-foreground shadow-mini hover:bg-foreground/5 inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium whitespace-nowrap transition-all select-none active:scale-[0.98]"
@@ -267,27 +272,30 @@
 						</Button.Root>
 					{/each}
 				</div>
-				<Separator.Root class="bg-dark-10 h-px w-full" />
-				<div class="flex w-full items-center gap-2">
-					<Button.Root
-						class="text-destructive border-dark-10 shadow-mini hover:bg-destructive/10 inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium transition-all select-none active:scale-[0.98]"
-						onclick={handleClear}
-					>
-						Clear
-					</Button.Root>
-					<Button.Root
-						class="border-dark-10 text-foreground shadow-mini hover:bg-foreground/5 inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium transition-all select-none active:scale-[0.98]"
-						onclick={handleCancel}
-					>
-						Cancel
-					</Button.Root>
-					<Button.Root
-						class="bg-foreground text-background shadow-mini inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium transition-all select-none active:scale-[0.98]"
-						onclick={handleSave}
-					>
-						Save
-					</Button.Root>
-				</div>
+			</div>
+
+			<!-- Pinned footer: always visible -->
+			<div
+				class="border-dark-10 bg-background-alt flex w-full shrink-0 items-center gap-2 border-t p-4"
+			>
+				<Button.Root
+					class="text-destructive border-dark-10 shadow-mini hover:bg-destructive/10 inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium transition-all select-none active:scale-[0.98]"
+					onclick={handleClear}
+				>
+					Clear
+				</Button.Root>
+				<Button.Root
+					class="border-dark-10 text-foreground shadow-mini hover:bg-foreground/5 inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium transition-all select-none active:scale-[0.98]"
+					onclick={handleCancel}
+				>
+					Cancel
+				</Button.Root>
+				<Button.Root
+					class="bg-foreground text-background shadow-mini inline-flex h-8 flex-1 items-center justify-center rounded-md border px-4.25 text-xs font-medium transition-all select-none active:scale-[0.98]"
+					onclick={handleSave}
+				>
+					Save
+				</Button.Root>
 			</div>
 		</Dialog.Content>
 	</Dialog.Portal>

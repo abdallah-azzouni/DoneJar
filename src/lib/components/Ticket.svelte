@@ -10,6 +10,7 @@
 		};
 	} = $props();
 	import { textColorFromHex, formatDueDate } from '$lib/UiHelper';
+	import { now } from '$lib/stores/timer';
 
 	let infoColor = $derived(
 		data.priority === 'high'
@@ -231,7 +232,7 @@ m90 -731 c132 -112 130 -278 -6 -385 -64 -52 -202 -53 -266 -3 -82 65 -98 97
 			<circle cx="2275" cy="100" r="40" fill={infoColor} stroke="black" stroke-width="10" />
 		{/if}
 		<text x="1950" y="520" font-size="60" fill={textColorFromHex(data.color)}>
-			{formatDueDate(data.updatedAt, false)}
+			{formatDueDate(data.updatedAt, false, $now)}
 		</text>
 	</svg>
 </div>

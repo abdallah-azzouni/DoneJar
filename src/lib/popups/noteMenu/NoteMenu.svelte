@@ -5,6 +5,7 @@
 	import DatePicker from './DatePicker.svelte';
 	import QEditor from '$lib/components/QEditor.svelte';
 	import { formatDueDate, isDueDatePast } from '$lib/UiHelper';
+	import { now } from '$lib/stores/timer';
 	import { notify } from '$lib/stores/notificationStore';
 	import { emptyNote, failure, type ActionResult } from '$lib/types';
 	import type { NoteDocType, AttachmentDocType } from '$lib/db/schemas/index';
@@ -557,7 +558,7 @@
 											? 'text-red-500'
 											: ''}
 									>
-										{formatDueDate(workingNote.dueDateTimestamp, workingNote.dueDateHasTime)}
+										{formatDueDate(workingNote.dueDateTimestamp, workingNote.dueDateHasTime, $now)}
 									</span>
 								{:else if !readOnly}
 									<span class="text-gray-400">Set Date...</span>

@@ -24,6 +24,10 @@
 		note.dueDateTimestamp ? isDueDatePast(note.dueDateTimestamp, note.dueDateHasTime, $now) : false
 	);
 
+	let dateString = $derived(
+		note.dueDateTimestamp ? formatDueDate(note.dueDateTimestamp, note.dueDateHasTime, $now) : ''
+	);
+
 	async function handlePinNote() {
 		const result = await togglePinNote(note.id);
 		if (result.type === 'error') {
@@ -168,7 +172,7 @@
 									? 'line-through'
 									: 'none'}; text-decoration-color: {textColorFromHex(note.color)};"
 							>
-								{formatDueDate(note.dueDateTimestamp, note.dueDateHasTime)}
+								{dateString}
 							</span>
 						</div>
 					</foreignObject>

@@ -27,9 +27,8 @@ export function textColorFromHex(hex: string) {
  * - Omits year if it's the current year.
  * - Omits time if hasTime is false or if the date is not in the current year.
  */
-export function formatDueDate(timestamp: string, hasTime: boolean | null): string {
+export function formatDueDate(timestamp: string, hasTime: boolean | null, now: Date): string {
 	const d = new Date(timestamp);
-	const now = new Date();
 	const sameYear = d.getFullYear() === now.getFullYear();
 
 	const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();

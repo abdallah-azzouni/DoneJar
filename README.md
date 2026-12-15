@@ -21,7 +21,6 @@ DoneJar is an offline-first, kanban-style task manager where your completed task
 - **Active Session Management** — View all active devices and locations logged into your account in real-time, with the ability to remotely revoke (kick) any session instantly.
 - **Secure Authentication** — Account creation, login, password reset, and secure session management via Supabase Auth.
 - **Rich Text Editor** — Quill 2.0 powers task descriptions (headers, lists, links, code blocks, video, and more).
-- **Attachments** — Add files (up to 5MB) directly onto notes. (Pro feature).
 - **Dates & Priorities** — Rich metadata on every note with due dates and priority levels.
 - **Fully Accessible (A11y)** — Built on top of accessible headless primitives (`bits-ui` and `vaul-svelte`), offering full keyboard navigation, focus trap management, and screen-reader friendly ARIA roles.
 - **Data Export & Import** — Complete local JSON backup and restore with Ajv schema validation.
@@ -62,7 +61,7 @@ DoneJar is built on a **local-first** foundation — the local database is the s
 ```text
 src/
 ├── lib/
-│   ├── actions/          # Domain actions (attachments, notes, projects, backup)
+│   ├── actions/          # Domain actions (notes, projects, backup)
 │   ├── components/       # Board, Physics Jar (Verlet), Sticky notes, QEditor, etc.
 │   ├── db/               # RxDB setup, schema, repositories (DAL)
 │   ├── popups/           # Dialogs, date pickers, side menus, delete confirmations
@@ -110,11 +109,10 @@ The full single-player experience. Everything you need to manage tasks on one de
 
 - Kanban workflow with customizable columns
 - Multi-project support with custom names and colors
-- Physics-based completion jar (Matter.js)
+- Physics-based completion jar
 - Drag-and-drop task management
 - Rich text task descriptions (Quill)
 - Task dates, and priority flags
-- Attachments via Cloudflare R2
 - Data export/import (JSON)
 - Responsive, hand-drawn UI
 - Deployed to production (donejar.app)

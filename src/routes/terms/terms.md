@@ -1,7 +1,7 @@
 # Terms of Service
 
 **DoneJar** — donejar.app  
-**Last updated:** October 2026
+**Last updated:** December 2026
 
 ---
 
@@ -52,7 +52,7 @@ We provide the service on a best-effort basis. DoneJar is a small, independently
 
 ### 5.1 Ownership
 
-Your content — tasks, notes, projects, attachments, and any other material you create in DoneJar — belongs to you. We do not claim ownership over it.
+Your content — tasks, notes, projects, and any other material you create in DoneJar — belongs to you. We do not claim ownership over it.
 
 ### 5.2 License to operate the service
 

@@ -1,30 +1,20 @@
 import { deepEqual, flatClone } from 'rxdb/plugins/utils';
-import { stripAttachmentsDataFromDocument } from 'rxdb';
-import type { RxAttachmentData, RxConflictHandler, RxDocumentData, RxDocumentMeta } from 'rxdb';
-
-function addAttachmentsIfNotExists<T>(d: RxDocumentData<T>): RxDocumentData<T> {
-	if (!d._attachments) {
-		d = flatClone(d);
-		d._attachments = {};
-	}
-	return d;
-}
+import type { RxConflictHandler, RxDocumentMeta } from 'rxdb';
 
 export type BaseDocType = {
 	description_updatedAt?: string;
 	updatedAt?: string;
 	_deleted: boolean;
-	_attachments: { [attachmentId: string]: RxAttachmentData };
 	_rev: string;
 	_meta: RxDocumentMeta;
 };
 
 export const customConflictHandler: RxConflictHandler<BaseDocType> = {
 	isEqual(a, b, _ctx) {
-		a = addAttachmentsIfNotExists(a);
-		b = addAttachmentsIfNotExists(b);
+		a = flatClone(a);
+		b = flatClone(b);
 
-		return deepEqual(stripAttachmentsDataFromDocument(a), stripAttachmentsDataFromDocument(b));
+		return deepEqual(a, b);
 	},
 	async resolve(i) {
 		const master = i.realMasterState;

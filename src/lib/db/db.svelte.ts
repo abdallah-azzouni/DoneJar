@@ -1,7 +1,7 @@
 import { dev } from '$app/environment';
 import { addRxPlugin, createRxDatabase, type RxDatabase } from 'rxdb/plugins/core';
 import { getRxStorageDexie } from 'rxdb/plugins/storage-dexie';
-import { projectSchema, columnSchema, noteSchema, attachmentSchema } from '$lib/db/schemas';
+import { projectSchema, columnSchema, noteSchema } from '$lib/db/schemas';
 import { DB_NAME } from '$lib/constants';
 import { customConflictHandler } from '$lib/db/conflictHandler';
 import { notify } from '$lib/stores/notificationStore';
@@ -94,16 +94,6 @@ const _create = async () => {
 				3: function (oldDocument) {
 					oldDocument.description_updatedAt =
 						oldDocument.description_updatedAt ?? new Date().toISOString();
-					oldDocument.userId = null;
-					return oldDocument;
-				}
-			}
-		},
-		attachments: {
-			schema: attachmentSchema,
-			conflictHandler: customConflictHandler,
-			migrationStrategies: {
-				1: function (oldDocument) {
 					oldDocument.userId = null;
 					return oldDocument;
 				}

@@ -2,8 +2,7 @@ import { toTypedRxJsonSchema, type ExtractDocumentTypeFromTypedRxJsonSchema } fr
 import {
 	projectSchemaLiteral,
 	columnSchemaLiteral,
-	noteSchemaLiteral,
-	attachmentSchemaLiteral
+	noteSchemaLiteral
 } from '$lib/db/schemas/index';
 
 export const backupSchemaLiteral = {
@@ -17,20 +16,8 @@ export const backupSchemaLiteral = {
 		projects: { type: 'array', items: projectSchemaLiteral },
 		columns: { type: 'array', items: columnSchemaLiteral },
 		notes: { type: 'array', items: noteSchemaLiteral },
-		attachments: { type: 'array', items: attachmentSchemaLiteral },
-		blobs: {
-			type: 'array',
-			items: {
-				type: 'object',
-				properties: {
-					attachmentId: { type: 'string', maxLength: 21 },
-					data: { type: 'string' }
-				},
-				required: ['attachmentId', 'data']
-			}
-		}
 	},
-	required: ['projects', 'columns', 'notes', 'attachments', 'blobs']
+	required: ['projects', 'columns', 'notes']
 } as const;
 
 const _backupSchemaTyped = toTypedRxJsonSchema(backupSchemaLiteral);

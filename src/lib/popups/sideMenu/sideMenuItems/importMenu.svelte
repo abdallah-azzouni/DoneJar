@@ -47,11 +47,9 @@
 	const currentProjectCount = $derived(projectStore.projects.length);
 	const availableSlots = $derived(Math.max(0, FREE_MAX_PROJECTS - currentProjectCount));
 	const backupProjectCount = $derived(parsedBackup?.projects.length ?? 0);
-	const hasAttachments = $derived((parsedBackup?.attachments.length ?? 0) > 0);
 
 	const isBlocked = $derived(!isPro && backupProjectCount > 0 && availableSlots === 0);
 	const needsPicker = $derived(!isPro && !isBlocked && backupProjectCount > availableSlots);
-	const willStripAttachments = $derived(!isPro && hasAttachments);
 
 	const canImport = $derived(
 		!!parsedBackup && !isBlocked && (!needsPicker || selectedProjectIds.size > 0)
@@ -75,27 +73,15 @@
 	}
 	function filterBackup(
 		backup: BackupDocType,
-		{ projectIds, stripAttachments }: { projectIds: Set<string>; stripAttachments: boolean }
+		{ projectIds }: { projectIds: Set<string> }
 	): BackupDocType {
 		const projects = backup.projects.filter((p) => projectIds.has(p.id));
 		const columns = backup.columns.filter((c) => projectIds.has(c.projectId));
 		const columnIds = new Set(columns.map((c) => c.id));
 
 		const notes = backup.notes.filter((n) => columnIds.has(n.columnId));
-		const noteIds = new Set(notes.map((n) => n.id));
 
-		let attachments = backup.attachments.filter((a) => noteIds.has(a.noteId));
-		let blobs: BackupDocType['blobs'];
-
-		if (stripAttachments) {
-			attachments = [];
-			blobs = [];
-		} else {
-			const attachmentIds = new Set(attachments.map((a) => a.id));
-			blobs = backup.blobs.filter((b) => attachmentIds.has(b.attachmentId));
-		}
-
-		return { ...backup, projects, columns, notes, attachments, blobs };
+		return { ...backup, projects, columns, notes };
 	}
 
 	async function handleImport() {
@@ -109,8 +95,7 @@
 				: new Set(parsedBackup.projects.map((p) => p.id));
 
 			toImport = filterBackup(parsedBackup, {
-				projectIds,
-				stripAttachments: true
+				projectIds
 			});
 		}
 
@@ -188,50 +173,37 @@
 								: `all ${backupProjectCount} projects`}.
 						</p>
 					</div>
-				{:else}
-					{#if needsPicker}
-						<!-- Picker: choose which projects fit in remaining slots -->
-						<div class="mt-4">
-							<p class="mb-2 font-patrick-hand text-lg text-gray-600">
-								You have {availableSlots} project slot{availableSlots === 1 ? '' : 's'} left. Choose up
-								to {availableSlots} to import ({selectedProjectIds.size}/{availableSlots} selected).
-							</p>
-							<div
-								class="doodle-border flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg p-2"
-							>
-								{#each parsedBackup.projects as project (project.id)}
-									{@const checked = selectedProjectIds.has(project.id)}
-									{@const disabled = !checked && selectedProjectIds.size >= availableSlots}
-									<label
-										class="flex items-center gap-2 rounded-md px-2 py-1.5 font-patrick-hand text-lg {disabled
-											? 'opacity-40'
-											: 'cursor-pointer hover:bg-gray-50 hover:text-neutral-900'}"
-									>
-										<input
-											type="checkbox"
-											{checked}
-											{disabled}
-											onchange={() => toggleProject(project.id)}
-										/>
-										<span
-											class="inline-block h-3 w-3 rounded-full"
-											style="background-color: {project.color}"
-										></span>
-										{project.name}
-									</label>
-								{/each}
-							</div>
+				{:else if needsPicker}
+					<!-- Picker: choose which projects fit in remaining slots -->
+					<div class="mt-4">
+						<p class="mb-2 font-patrick-hand text-lg text-gray-600">
+							You have {availableSlots} project slot{availableSlots === 1 ? '' : 's'} left. Choose up
+							to {availableSlots} to import ({selectedProjectIds.size}/{availableSlots} selected).
+						</p>
+						<div class="doodle-border flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg p-2">
+							{#each parsedBackup.projects as project (project.id)}
+								{@const checked = selectedProjectIds.has(project.id)}
+								{@const disabled = !checked && selectedProjectIds.size >= availableSlots}
+								<label
+									class="flex items-center gap-2 rounded-md px-2 py-1.5 font-patrick-hand text-lg {disabled
+										? 'opacity-40'
+										: 'cursor-pointer hover:bg-gray-50 hover:text-neutral-900'}"
+								>
+									<input
+										type="checkbox"
+										{checked}
+										{disabled}
+										onchange={() => toggleProject(project.id)}
+									/>
+									<span
+										class="inline-block h-3 w-3 rounded-full"
+										style="background-color: {project.color}"
+									></span>
+									{project.name}
+								</label>
+							{/each}
 						</div>
-					{/if}
-
-					{#if willStripAttachments}
-						<!-- Attachment warning: always applies to free users when the backup has any -->
-						<div class="doodle-border mt-4 rounded-lg bg-yellow-50 p-3">
-							<p class="font-patrick-hand text-lg text-yellow-700">
-								⚠️ Attachments won't be imported on the Free plan. Upgrade to Pro to keep them.
-							</p>
-						</div>
-					{/if}
+					</div>
 				{/if}
 			{/if}
 

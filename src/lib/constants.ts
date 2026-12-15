@@ -3,7 +3,6 @@ export const MAX_NOTE_TITLE_LENGTH = 50;
 export const MAX_PROJECT_NAME_LENGTH = 50;
 
 export const MAX_DESCRIPTION_LENGTH = 25000;
-export const MAX_NOTE_ATTACHMENTS_SIZE = 5 * 1024 * 1024; // 5MB
 
 // ── Free limits ────────────────────────────────────────────────────────────────
 export const FREE_MAX_PROJECTS = 3;

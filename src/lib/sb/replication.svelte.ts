@@ -7,7 +7,7 @@ import { db } from '$lib/db/db.svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { sessionStore } from '$lib/stores/currentUser.svelte';
 
-type CollectionName = 'projects' | 'columns' | 'notes' | 'attachments';
+type CollectionName = 'projects' | 'columns' | 'notes';
 
 // disable "any" linting because the replication code is generic.
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -41,11 +41,6 @@ const COLLECTION_CONFIGS: Record<CollectionName, CollectionConfig> = {
 	},
 	notes: {
 		tableName: 'notes',
-		pullModifier: sanitizePulledDoc,
-		pushModifier: preparePushedDoc
-	},
-	attachments: {
-		tableName: 'attachments',
 		pullModifier: sanitizePulledDoc,
 		pushModifier: preparePushedDoc
 	}

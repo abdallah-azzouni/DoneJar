@@ -86,9 +86,7 @@
 	});
 </script>
 
-<div
-	class="editor-wrapper doodle-border max-h-full w-full overflow-hidden bg-panel text-text-main sm:max-h-[72%]"
->
+<div class="editor-wrapper doodle-border max-h-full w-full overflow-hidden bg-panel text-text-main">
 	<div bind:this={editor}></div>
 </div>
 

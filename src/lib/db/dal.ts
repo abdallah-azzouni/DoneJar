@@ -8,13 +8,7 @@ import { wrappedKeyCompressionStorage } from 'rxdb/plugins/key-compression';
 
 import { DB_NAME } from '$lib/constants';
 
-import type {
-	ProjectDocType,
-	ColumnDocType,
-	NoteDocType,
-	AttachmentDocType,
-	BackupDocType
-} from '$lib/db/schemas';
+import type { ProjectDocType, ColumnDocType, NoteDocType, BackupDocType } from '$lib/db/schemas';
 import { nanoid } from 'nanoid';
 
 export async function clearDatabase() {
@@ -66,8 +60,6 @@ export const noteRepository = {
 
 	deleteFullNote: async (noteId: string) => {
 		const db$ = await db();
-		const attachments = await db$.attachments.find({ selector: { noteId } }).exec();
-		await Promise.all(attachments.map((a) => a.incrementalRemove()));
 		const note = await db$.notes.findOne(noteId).exec();
 		if (note) await note.incrementalRemove();
 	}
@@ -121,8 +113,6 @@ export const columnRepository = {
 		const db$ = await db();
 		const notes = await db$.notes.find({ selector: { columnId } }).exec();
 		for (const note of notes) {
-			const attachments = await db$.attachments.find({ selector: { noteId: note.id } }).exec();
-			await Promise.all(attachments.map((a) => a.incrementalRemove()));
 			await note.incrementalRemove();
 		}
 		const col = await db$.columns.findOne(columnId).exec();
@@ -176,76 +166,6 @@ export const projectRepository = {
 		await Promise.all(columns.map((c) => columnRepository.deleteFullColumn(c.id)));
 		const project = await db$.projects.findOne(projectId).exec();
 		if (project) await project.incrementalRemove();
-	}
-};
-
-export const attachmentRepository = {
-	// Helper to abstract Cache API
-	_getBlobFromCache: async (id: string): Promise<Blob | null> => {
-		const cache = await caches.open('donejar-attachments');
-		const response = await cache.match(id);
-		return response ? await response.blob() : null;
-	},
-
-	get: async (id: string): Promise<{ doc: AttachmentDocType; blob: Blob | null } | null> => {
-		const db$ = await db();
-		const doc = await db$.attachments.findOne(id).exec();
-		if (!doc) return null;
-
-		const blob = await attachmentRepository._getBlobFromCache(id);
-		return { doc, blob };
-	},
-	getManyByNoteId: async (
-		noteId: string
-	): Promise<{ doc: AttachmentDocType | undefined; blob: Blob | null }[]> => {
-		const db$ = await db();
-		const docs = await db$.attachments
-			.find({ selector: { noteId }, sort: [{ createdAt: 'asc' }] })
-			.exec();
-
-		return await Promise.all(
-			docs.map(async (doc) => {
-				const blob = await attachmentRepository._getBlobFromCache(doc.id);
-				return { doc, blob };
-			})
-		);
-	},
-	getProjectId: async (attachmentId: string): Promise<string | null> => {
-		const db$ = await db();
-		const attachment = await db$.attachments.findOne(attachmentId).exec();
-		if (!attachment) return null;
-
-		return await noteRepository.getProjectId(attachment.noteId);
-	},
-	add: async (attachment: AttachmentDocType, blob: Blob) => {
-		const db$ = await db();
-		const doc = await db$.notes.findOne(attachment.noteId).exec();
-		if (!doc) throw new Error('Note not found for attachment');
-		await db$.attachments.insert(attachment);
-
-		const cache = await caches.open('donejar-attachments');
-		await cache.put(attachment.id, new Response(blob));
-	},
-
-	getBulkByIds: async (ids: string[]): Promise<{ doc: AttachmentDocType; blob: Blob | null }[]> => {
-		const db$ = await db();
-		const map = await db$.attachments.findByIds(ids).exec();
-		const docs = [...map.values()];
-
-		return await Promise.all(
-			docs.map(async (doc) => {
-				const blob = await attachmentRepository._getBlobFromCache(doc.id);
-				return { doc, blob };
-			})
-		);
-	},
-	delete: async (id: string) => {
-		const db$ = await db();
-		const doc = await db$.attachments.findOne(id).exec();
-		if (!doc) return;
-		await doc.incrementalRemove();
-		const cache = await caches.open('donejar-attachments');
-		await cache.delete(id);
 	}
 };
 
@@ -323,29 +243,6 @@ export const backupService = {
 			};
 		});
 		if (notesToInsert.length) await noteRepository.bulkUpsert(notesToInsert);
-
-		// Add attachments & blobs
-		const blobLookup = new Map(backup.blobs.map((b) => [b.attachmentId, b.data]));
-		const attachmentPromises = backup.attachments.map(async (attachment) => {
-			const newAttachment = {
-				...attachment,
-				id: nanoid(),
-				noteId: noteIdMap[attachment.noteId]
-			};
-
-			const rawData = blobLookup.get(attachment.id) || '';
-			let blob: Blob;
-			if (rawData) {
-				const res = await fetch(rawData);
-				blob = await res.blob();
-			} else {
-				blob = new Blob([]); // empty blob as fallback if data is missing
-			}
-
-			return attachmentRepository.add(newAttachment, blob);
-		});
-
-		await Promise.all(attachmentPromises);
 	},
 
 	export: async (projectIds: string[]): Promise<BackupDocType> => {
@@ -362,25 +259,11 @@ export const backupService = {
 		const notes = await db$.notes.find({ selector: { columnId: { $in: columnIds } } }).exec();
 
 		const noteIds = notes.map((note) => note.id);
-		const attachments = await db$.attachments
-			.find({ selector: { noteId: { $in: noteIds } } })
-			.exec();
-
-		const attachmentIds = attachments.map((a) => a.id);
-		const blobs = await Promise.all(
-			attachmentIds.map(async (id: string) => {
-				const blob = await attachmentRepository._getBlobFromCache(id);
-				const data = blob ? await blobToBase64(blob) : '';
-				return { attachmentId: id, data };
-			})
-		);
 
 		return {
 			projects: projects.map((p) => p.toJSON()),
 			columns: columns.map((c) => c.toJSON()),
-			notes: notes.map((n) => n.toJSON()),
-			attachments: attachments.map((a) => a.toJSON()),
-			blobs: blobs
+			notes: notes.map((n) => n.toJSON())
 		};
 	}
 };

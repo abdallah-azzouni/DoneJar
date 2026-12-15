@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **DoneJar** — donejar.app  
-**Effective date:** October 28, 2026
+**Effective date:** December 15, 2026
 
 This privacy policy ("Policy") describes how DoneJar ("we", "us", "our") handles your information when you use donejar.app and any associated applications (the "Services"). By using the Services, you accept the practices described here. If you do not agree, do not use the Services.
 
@@ -14,7 +14,7 @@ DoneJar is operated by Abdallah Azzouni, based in Qatar. Contact: a.azzouni25@gm
 **Information you provide to us**
 
 - **Account information**: your email address and password if you create an account with email, or your name, email address, and profile picture address if you sign in with Google.
-- **Your content**: tasks, notes, projects, columns, and file attachments you create within the Services.
+- **Your content**: tasks, notes, projects and columns you create within the Services.
 
 **Information automatically collected**
 

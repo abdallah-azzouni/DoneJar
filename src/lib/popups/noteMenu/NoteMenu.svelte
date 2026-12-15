@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { createNote, editNote, moveNote, saveNoteAttachments, deleteNote } from '$lib/actions';
-	import { attachmentRepository, columnRepository } from '$lib/db/dal';
+	import { createNote, editNote, moveNote, deleteNote } from '$lib/actions';
+	import { columnRepository } from '$lib/db/dal';
 	import { Dialog } from 'bits-ui';
 	import DatePicker from './DatePicker.svelte';
 	import QEditor from '$lib/components/QEditor.svelte';
@@ -8,16 +8,14 @@
 	import { now } from '$lib/stores/timer';
 	import { notify } from '$lib/stores/notificationStore';
 	import { emptyNote, failure, type ActionResult } from '$lib/types';
-	import type { NoteDocType, AttachmentDocType } from '$lib/db/schemas/index';
+	import type { NoteDocType } from '$lib/db/schemas/index';
 	import { MAX_NOTE_TITLE_LENGTH, DEFAULT_NOTE_COLOR, DEFAULT_MENU_COLORS } from '$lib/constants';
 	import { confirmMenu, noteMenu } from '$lib/stores/dialog';
 	import { projectStore } from '$lib/stores/projects.svelte';
 	import { untrack } from 'svelte';
-	import { nanoid } from 'nanoid';
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import { textColorFromHex } from '$lib/UiHelper';
-	import { SvelteMap, MediaQuery } from 'svelte/reactivity';
-	import { MAX_NOTE_ATTACHMENTS_SIZE } from '$lib/constants';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { subscriptionStore } from '$lib/stores/subscription.svelte';
 
 	// ─── Working Note State ───────────────────────────
@@ -51,29 +49,11 @@
 
 		const plain = $state.snapshot(workingNote) as unknown as NoteDocType; // snapshot to unwarp any proxies made by $state
 
-		const plainAttachments = $state.snapshot(attachments) as unknown as AttachmentDocType[]; // snapshot to unwarp any proxies made by $state
-		const newAttachments = plainAttachments.filter((a) => !a.createdAt); // only save new attachments.
-
 		let result: ActionResult;
 		if (workingNote.id === '') {
-			result = await createNote(plain, {
-				attachments: newAttachments,
-				deletedIds: deletedAttachmentIds,
-				blobs
-			});
+			result = await createNote(plain);
 		} else {
 			result = await editNote(plain);
-
-			const attachmentResults = await saveNoteAttachments(
-				workingNote.id,
-				newAttachments,
-				deletedAttachmentIds,
-				blobs
-			);
-			if (attachmentResults.type === 'error') {
-				notify(attachmentResults);
-				return;
-			}
 		}
 
 		if (result.type === 'error') {
@@ -100,127 +80,11 @@
 		notify({ type: 'success', message: 'Note restored successfully' });
 	}
 
-	let attachments = $state([] as AttachmentDocType[]);
-	let blobs = $state(new Map<string, Blob>());
-	const deletedAttachmentIds = [] as string[];
-
 	let noteProjectId: string = $state('');
 	onMount(async () => {
 		original_description = workingNote.description || '';
 
-		const items = await attachmentRepository.getManyByNoteId(workingNote.id);
-
-		// load attachments in cache
-		for (const item of items) {
-			if (!item.doc) continue; // skip if doc is missing for some reason
-			attachments.push(item.doc);
-
-			if (item.blob) {
-				blobs.set(item.doc.id, item.blob);
-				blobUrlCache.set(item.doc.id, URL.createObjectURL(item.blob));
-			} // if no local blob, getPreviewUrl will fallback to the server URL.
-		}
-
 		noteProjectId = projectStore.current?.id || '';
-	});
-
-	let fileInput: HTMLInputElement;
-
-	// ─── Attachments ─────────────────────────────────
-	function handleAddAttachment() {
-		fileInput.click();
-	}
-
-	function handlePinAttachment(attachmentId: string) {
-		const target = attachments.find((a) => a.id === attachmentId);
-		if (!target) return;
-
-		const toggled = { ...target, pinned: !target.pinned };
-		const rest = attachments.filter((a) => a.id !== attachmentId);
-
-		if (toggled.pinned) {
-			attachments = [toggled, ...rest];
-		} else {
-			attachments = [...rest, toggled];
-		}
-	}
-
-	function getTotalAttachmentsSize() {
-		return attachments.reduce((sum, a) => sum + a.size, 0);
-	}
-
-	function handleFileSelected(event: Event) {
-		const files = (event.target as HTMLInputElement).files;
-		if (!files) return;
-
-		for (const file of files) {
-			if (getTotalAttachmentsSize() + file.size > MAX_NOTE_ATTACHMENTS_SIZE) {
-				notify(
-					failure(
-						`Adding ${file.name} would exceed the ${MAX_NOTE_ATTACHMENTS_SIZE / (1024 * 1024)}MB total limit`
-					)
-				);
-				break;
-			}
-
-			const id = nanoid();
-			const newAttachment: AttachmentDocType = {
-				id: id,
-				userId: null,
-				noteId: workingNote.id,
-				filename: file.name,
-				mimeType: file.type,
-				size: file.size,
-				url: null,
-				createdAt: '',
-				updatedAt: '',
-				pinned: false
-			};
-
-			blobs.set(id, file);
-			addAttachment(newAttachment);
-		}
-
-		// Reset so the same files can be re-selected if needed
-		(event.target as HTMLInputElement).value = '';
-	}
-
-	const blobUrlCache = new SvelteMap<string, string>();
-
-	function addAttachment(attachment: AttachmentDocType) {
-		const blob = blobs.get(attachment.id);
-		if (!blob) {
-			notify(
-				failure(`Attachment ${attachment.filename} is missing its file data and cannot be added.`)
-			);
-			return;
-		}
-		if (blob && !blobUrlCache.has(attachment.id)) {
-			blobUrlCache.set(attachment.id, URL.createObjectURL(blob));
-		}
-		attachments = [...attachments, attachment];
-	}
-
-	function getPreviewUrl(attachment: AttachmentDocType): string | null {
-		return blobUrlCache.get(attachment.id) ?? attachment.url;
-	}
-
-	function handleDeleteAttachment(attachmentId: string) {
-		const url = blobUrlCache.get(attachmentId);
-		if (url) {
-			URL.revokeObjectURL(url); // Clean up blob URL
-			blobUrlCache.delete(attachmentId);
-		}
-		deletedAttachmentIds.push(attachmentId); // track attachments to delete
-		attachments = attachments.filter((a) => a.id !== attachmentId); // Update local state to remove the attachment
-	}
-
-	onDestroy(() => {
-		// Clean up any remaining blob URLs when the component is destroyed
-		for (const url of blobUrlCache.values()) {
-			URL.revokeObjectURL(url);
-		}
-		blobUrlCache.clear();
 	});
 
 	function formatSize(bytes: number): string {
@@ -255,143 +119,6 @@
 	const readOnly = $derived(noteMenu.data?.readOnly === true);
 	const isWide = new MediaQuery('(min-width: 640px)');
 </script>
-
-{#snippet attachmentsSection()}
-	<div class="mt-2 flex min-h-0 flex-1 flex-col sm:mt-4">
-		<!-- Header Divider -->
-		<div class="flex w-full items-center gap-3 opacity-60">
-			<div class="flex-1 border-t-2 border-dashed border-gray-400"></div>
-			<span class="text-xs font-bold tracking-widest text-gray-500 uppercase"
-				>Attachments {subscriptionStore.isPro ? '' : '(Pro)'}</span
-			>
-			<!-- The "Add" Action -->
-			<input
-				bind:this={fileInput}
-				type="file"
-				multiple
-				class="hidden"
-				onchange={handleFileSelected}
-			/>
-			<button
-				type="button"
-				title="Add file or image"
-				class="flex size-7 {readOnly
-					? 'hidden'
-					: ''} items-center justify-center rounded-full border-2 border-black bg-amber-400 text-xl font-bold shadow-[2px_2px_0px_rgba(0,0,0,1)] transition-all hover:bg-amber-300 active:translate-y-px active:shadow-none"
-				onclick={() => {
-					if (subscriptionStore.isPro) {
-						handleAddAttachment();
-					} else {
-						confirmMenu({
-							title: 'Coming Soon',
-							body: 'Adding attachments is a Pro feature. Pro plans are coming soon!',
-							actionLabel: 'Got it',
-							actionColor: 'primary'
-						});
-					}
-				}}
-			>
-				+
-			</button>
-			<div class="flex-1 border-t-2 border-dashed border-gray-400"></div>
-		</div>
-
-		{#if subscriptionStore.isPro}
-			<div class=" gap-2 py-4 pr-2">
-				<!-- BIG PREVIEW: Image/Screenshot -->
-				<div class="flex w-full flex-wrap gap-3">
-					{#each attachments.filter( (a) => a.mimeType.startsWith('image/') ) as attachment (attachment.id)}
-						<div class="group relative mt-2 self-start">
-							<!-- Washi Tape Effect -->
-							<div
-								class="absolute -top-3 left-1/2 z-10 h-6 w-16 -translate-x-1/2 rotate-2 border border-blue-300 bg-blue-200/50 opacity-80 shadow-sm"
-							></div>
-
-							<div
-								class="doodle-border flex w-64 flex-col overflow-hidden bg-white p-2 transition-transform hover:rotate-1"
-							>
-								<div class="aspect-video w-full overflow-hidden border border-gray-200 bg-gray-100">
-									<img
-										src={getPreviewUrl(attachment)}
-										alt="Preview"
-										class="h-full w-full object-contain"
-									/>
-									<!-- File Size Badge -->
-									<span
-										class="text-xxs absolute top-1 right-1 rounded bg-black/70 px-1 py-0.5 font-bold text-white"
-									>
-										{formatSize(attachment.size)}
-									</span>
-								</div>
-								<div class="mt-2 flex items-center justify-between">
-									<span class="truncate text-xs font-bold italic">{attachment.filename}</span>
-									<div class="flex gap-1">
-										<button
-											type="button"
-											onclick={(e) => {
-												e.stopPropagation();
-												handlePinAttachment(attachment.id);
-											}}
-											class="size-6 rounded border border-black {attachment.pinned
-												? 'bg-amber-400'
-												: 'bg-white'} text-xs hover:bg-amber-200">📌</button
-										>
-										<button
-											type="button"
-											class="size-6 rounded border border-black bg-white text-xs hover:bg-red-200"
-											onclick={(e) => {
-												e.stopPropagation();
-												handleDeleteAttachment(attachment.id);
-											}}>x</button
-										>
-									</div>
-								</div>
-							</div>
-						</div>
-					{:else}
-						<span class="text-center text-sm italic text-gray-400">No image attachments...</span>
-					{/each}
-				</div>
-				<div class="mt-4 border-t-2 border-dashed border-gray-300 pt-4">
-					<!-- LIST ROW: Standard File -->
-					{#each attachments.filter((a) => !a.mimeType.startsWith('image/')) as attachment (attachment.id)}
-						<div class="doodle-border flex items-center gap-3 bg-white p-2 hover:bg-gray-50">
-							<span class="text-2xl">📄</span>
-							<div class="flex flex-1 flex-col">
-								<span class="text-sm leading-tight font-bold">{attachment.filename}</span>
-								<span class="text-xxs font-black text-gray-500 uppercase"
-									>{formatSize(attachment.size)}</span
-								>
-							</div>
-							<button
-								type="button"
-								class="size-8 rounded-full border border-black {attachment.pinned
-									? 'bg-amber-400'
-									: 'bg-white'} hover:bg-amber-200"
-								onclick={(e) => {
-									e.stopPropagation();
-									handlePinAttachment(attachment.id);
-								}}
-								title="Pin attachment">📌</button
-							>
-							<button
-								type="button"
-								class="size-8 rounded-full border border-black bg-white hover:bg-red-200"
-								onclick={(e) => {
-									e.stopPropagation(); // Prevent triggering parent click events
-									handleDeleteAttachment(attachment.id);
-								}}
-								title="Delete">x</button
-							>
-						</div>
-					{:else}
-						<span class="text-center text-sm italic text-gray-400">No file attachments...</span>
-					{/each}
-				</div>
-			</div>
-		{/if}
-	</div>
-{/snippet}
 
 <DatePicker
 	bind:isOpen={showDatePicker}
@@ -435,9 +162,6 @@
 
 					<div class="overflow-y-auto">
 						<QEditor bind:description={workingNote.description} isReadOnly={readOnly} />
-						{#if isWide.current}
-							{@render attachmentsSection()}
-						{/if}
 					</div>
 					{#if isWide.current}
 						<div class="mx-2 mt-auto flex justify-end gap-3 border-t-2 border-gray-200 pt-4">
@@ -609,11 +333,6 @@
 									}}>High</button
 								>
 							</div>
-						</div>
-						<div>
-							{#if !isWide.current}
-								{@render attachmentsSection()}
-							{/if}
 						</div>
 					</div>
 					<div class="mt-auto flex justify-end gap-3 border-t-2 border-gray-200 pt-2">

@@ -279,7 +279,7 @@
 
 {#snippet dropOverlay()}
 	<div
-		class="pointer-events-none absolute inset-0 z-40 m-1.5 rounded-xl border-2 border-dashed border-black/20 bg-[#f1ebd9]/50 backdrop-blur-[1px] transition-all duration-150 dark:border-white/20 dark:bg-black/50"
+		class="pointer-events-none absolute inset-0 z-40 m-4 rounded-xl border-2 border-dashed border-black/20 bg-[#f1ebd9]/50 backdrop-blur-[1px] transition-all duration-150 dark:border-white/20 dark:bg-black/50"
 	>
 		<span
 			class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center font-patrick-hand text-lg font-bold tracking-wide text-black/40 dark:text-[#f1ebd9]"
@@ -391,28 +391,30 @@
 					)}"
 				>
 					<span class="mb-2 font-patrick-hand text-7xl font-bold">{column.name}</span>
-					<div class="doodle-border w-full flex-1 overflow-y-auto bg-panel">
-						<div class="absolute top-22 right-4 z-10">
-							<SortFilter
-								activeSortKey={column.sortKey}
-								activeFilters={column.filters}
-								colorOptions={availableColorsByColumn.get(column.id) ?? []}
-								onSettingsChanged={(newFilters, newSortKey) =>
-									updateColumnSettings(column.id, newSortKey, newFilters)}
-							/>
-						</div>
-						<div class="relative flex h-full w-full flex-col items-center justify-start">
-							{#if column.id === hoveredColumnId}{@render dropOverlay()}{/if}
-							<div
-								class="grid w-full grid-cols-[repeat(auto-fill,minmax(120px,1fr))] content-start items-start gap-4 p-4"
-							>
-								{#each column.notes as note (note.id)}
-									<div class="p-2">
-										<StickyNote {note} />
-									</div>
-								{/each}
+					<div class="absolute top-22 right-4 z-10">
+						<SortFilter
+							activeSortKey={column.sortKey}
+							activeFilters={column.filters}
+							colorOptions={availableColorsByColumn.get(column.id) ?? []}
+							onSettingsChanged={(newFilters, newSortKey) =>
+								updateColumnSettings(column.id, newSortKey, newFilters)}
+						/>
+					</div>
+					<div class="relative min-h-0 w-full flex-1">
+						<div class="doodle-border h-full w-full overflow-y-auto bg-panel">
+							<div class="relative flex h-full w-full flex-col items-center justify-start">
+								<div
+									class="grid w-full grid-cols-[repeat(auto-fill,minmax(120px,1fr))] content-start items-start gap-4 p-4"
+								>
+									{#each column.notes as note (note.id)}
+										<div class="p-2">
+											<StickyNote {note} />
+										</div>
+									{/each}
+								</div>
 							</div>
 						</div>
+						{#if column.id === hoveredColumnId}{@render dropOverlay()}{/if}
 					</div>
 					{#if column.specialType === 'inbox'}{@render createNoteButton()}{/if}
 				</div>
@@ -447,59 +449,60 @@
 						</div>
 
 						<!-- Scrollable Note Grid Container -->
-						<div class="doodle-border relative mt-4 w-full flex-1 overflow-y-auto bg-panel">
-							<div class="relative min-h-full w-full">
-								{#if column.id === hoveredColumnId}{@render dropOverlay()}{/if}
+						<div class="relative mt-4 min-h-0 w-full flex-1">
+							<div class="doodle-border relative h-full w-full overflow-y-auto bg-panel">
+								<div class="relative min-h-full w-full">
+									<!-- Smooth Fade-in Overlay Modal -->
+									{#if holdedNoteId !== null}
+										<button
+											transition:fade={{ duration: 180 }}
+											class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
+											aria-label="Backdrop, click to cancel moving note"
+											onclick={() => (holdedNoteId = null)}
+										></button>
 
-								<!-- Smooth Fade-in Overlay Modal -->
-								{#if holdedNoteId !== null}
-									<button
-										transition:fade={{ duration: 180 }}
-										class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
-										aria-label="Backdrop, click to cancel moving note"
-										onclick={() => (holdedNoteId = null)}
-									></button>
+										<div
+											transition:fly={{ y: 24, duration: 200 }}
+											class="fixed bottom-[10%] z-51 flex w-full flex-row items-center justify-center gap-4 px-6"
+										>
+											{#each columnItems as col (col.position)}
+												{#if col.position !== scrollIdx}
+													<button
+														class="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-4 py-2 font-patrick-hand text-2xl font-bold tracking-wide shadow-[3px_3px_0px_#000] transition-all hover:bg-amber-200 active:translate-y-0.5 active:shadow-none"
+														onclick={() => {
+															scrollIdx = col.position;
+															moveNote(holdedNoteId ?? '', col.id);
+															holdedNoteId = null;
+														}}
+													>
+														{#if col.specialType === 'jar'}
+															<img src={frontJar} alt="" class="h-7 w-auto object-contain" />
+														{/if}
+														<span>{col.name}</span>
+													</button>
+												{/if}
+											{/each}
+										</div>
+									{/if}
 
 									<div
-										transition:fly={{ y: 24, duration: 200 }}
-										class="fixed bottom-[10%] z-51 flex w-full flex-row items-center justify-center gap-4 px-6"
+										class="grid w-full grid-cols-[repeat(auto-fill,minmax(120px,1fr))] content-start items-start gap-4 p-4"
 									>
-										{#each columnItems as col (col.position)}
-											{#if col.position !== scrollIdx}
-												<button
-													class="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-4 py-2 font-patrick-hand text-2xl font-bold tracking-wide shadow-[3px_3px_0px_#000] transition-all hover:bg-amber-200 active:translate-y-0.5 active:shadow-none"
-													onclick={() => {
-														scrollIdx = col.position;
-														moveNote(holdedNoteId ?? '', col.id);
-														holdedNoteId = null;
-													}}
-												>
-													{#if col.specialType === 'jar'}
-														<img src={frontJar} alt="" class="h-7 w-auto object-contain" />
-													{/if}
-													<span>{col.name}</span>
-												</button>
-											{/if}
+										{#each column.notes as note (note.id)}
+											<div
+												class="p-2 transition-all duration-200 {holdedNoteId !== null
+													? note.id === holdedNoteId
+														? 'z-50 scale-110 shadow-2xl'
+														: 'opacity-25 grayscale'
+													: ''}"
+											>
+												<StickyNote {note} bind:holdedNoteId />
+											</div>
 										{/each}
 									</div>
-								{/if}
-
-								<div
-									class="grid w-full grid-cols-[repeat(auto-fill,minmax(120px,1fr))] content-start items-start gap-4 p-4"
-								>
-									{#each column.notes as note (note.id)}
-										<div
-											class="p-2 transition-all duration-200 {holdedNoteId !== null
-												? note.id === holdedNoteId
-													? 'z-50 scale-110 shadow-2xl'
-													: 'opacity-25 grayscale'
-												: ''}"
-										>
-											<StickyNote {note} bind:holdedNoteId />
-										</div>
-									{/each}
 								</div>
 							</div>
+							{#if column.id === hoveredColumnId}{@render dropOverlay()}{/if}
 						</div>
 
 						{#if column.specialType === 'inbox'}{@render createNoteButton()}{/if}

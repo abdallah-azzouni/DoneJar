@@ -235,7 +235,7 @@
 						</div>
 
 						<!-- Project Type (Only on Create) -->
-						{#if newProject.id === ''}
+						<!-- {#if newProject.id === ''}
 							<div>
 								<span class="mb-2 block font-patrick-hand text-xl font-bold">Type</span>
 								<select
@@ -247,10 +247,10 @@
 									<option value="custom">Custom (specify column names)</option>
 								</select>
 							</div>
-						{/if}
+						{/if} -->
 
 						<!-- Custom Columns Section -->
-						{#if newProject.type === 'custom' && newProject.id === ''}
+						<!-- {#if newProject.type === 'custom' && newProject.id === ''}
 							<div
 								class="mt-4 rounded-xl border-2 border-black bg-panel p-4 shadow-[2px_2px_0px_rgba(0,0,0,1)]"
 							>
@@ -330,7 +330,7 @@
 									</button>
 								</div>
 							</div>
-						{/if}
+						{/if} -->
 					</div>
 				</div>
 				<!-- Action Buttons -->

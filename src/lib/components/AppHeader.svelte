@@ -31,7 +31,7 @@
 		BETA
 	</span>
 	<div class="flex h-16 items-center justify-between text-text-main">
-		<div class="flex items-center gap-4">
+		<div class="flex items-center gap-4 {searchOpen ? 'hidden sm:flex' : ''}">
 			<button
 				onclick={() => {
 					projectSideBarStore.toggle();
@@ -62,28 +62,25 @@
 				<h1 class="font-main text-3xl font-bold text-gray-400">No project selected</h1>
 			{/if}
 		</div>
-		<div class="flex">
+		<div class="flex min-w-0 flex-1 items-center justify-end">
 			<button
-				class="rounded-xl border border-border-main {searchOpen
+				class="shrink-0 rounded-xl border border-border-main {searchOpen
 					? 'bg-gray-200'
 					: 'bg-panel'} p-3 backdrop-blur-md"
-				onclick={() => {
-					toggleSearch();
-				}}
+				onclick={() => toggleSearch()}
 			>
 				<span>🔍</span>
 			</button>
+
 			{#if searchOpen}
-				<div class="ml-1">
+				<div class="ml-1 min-w-0 flex-1 sm:flex-none">
 					<input
 						onkeydown={(e) => {
-							if (e.key === 'Escape') {
-								toggleSearch();
-							}
+							if (e.key === 'Escape') toggleSearch();
 						}}
 						use:focus
 						type="text"
-						class="w-80 rounded-xl border border-border-main bg-white/20 p-3 backdrop-blur-md focus:ring-0 focus:outline-none md:w-105"
+						class="w-full rounded-xl border border-border-main bg-white/20 p-3 backdrop-blur-md focus:ring-0 focus:outline-none sm:w-[clamp(16rem,40vw,26rem)]"
 						placeholder="Search or filter: color:red, priority:high"
 						bind:value={$searchQuery}
 					/>
@@ -91,7 +88,7 @@
 			{/if}
 
 			<button
-				class="ml-3 size-12 rounded-full border border-border-main bg-transparent p-2 hover:bg-gray-100"
+				class="ml-3 size-12 shrink-0 rounded-full border border-border-main bg-transparent p-2 hover:bg-gray-100"
 				onclick={() => sideMenuStore.open()}
 			>
 				<img src={menu} alt="menu" class="pointer-events-none size-full select-none dark:invert" />

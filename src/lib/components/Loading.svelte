@@ -1,5 +1,5 @@
 <div class="mt-[25%] flex h-screen flex-row items-baseline justify-center">
-	<h1 class="font-patrick-hand text-7xl text-text-main">Loading</h1>
+	<h1 class="font-main text-7xl text-text-main">Loading</h1>
 	<div class="loader dark:invert"></div>
 </div>
 

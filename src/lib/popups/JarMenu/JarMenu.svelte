@@ -24,7 +24,7 @@
 			<div class="flex h-full w-full flex-row gap-4">
 				<!-- Side bar -->
 				<div
-					class="doodle-border hidden h-full w-1/3 flex-col gap-4 bg-sidebar p-3 font-patrick-hand text-xl sm:flex"
+					class="doodle-border hidden h-full w-1/3 flex-col gap-4 bg-sidebar p-3 font-main text-xl sm:flex"
 				>
 					{#each tabs as tab (tab.slug)}
 						<button
@@ -48,12 +48,12 @@
 						<div class="flex-1"></div>
 						<!-- Title -->
 						<div class="flex-1 text-center">
-							<h2 class="hidden font-patrick-hand text-3xl font-bold sm:inline">
+							<h2 class="hidden font-main text-3xl font-bold sm:inline">
 								{activeTab.label}
 							</h2>
 							<select
 								bind:value={activeTab.slug}
-								class="inline-block self-center font-patrick-hand text-3xl font-bold sm:hidden"
+								class="inline-block self-center font-main text-3xl font-bold sm:hidden"
 							>
 								{#each tabs as tab (tab.slug)}
 									<option

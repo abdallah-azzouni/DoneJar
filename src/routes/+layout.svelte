@@ -3,7 +3,8 @@
 	import { Toaster } from 'svelte-sonner';
 	import { initLifecycle } from '$lib/lifecycle.svelte';
 	import 'doodle.css/doodle.css';
-	import { theme } from '$lib/stores/settings';
+	import '@fontsource/patrick-hand/400.css';
+	import { theme, font } from '$lib/stores/settings';
 
 	$effect(() => {
 		const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -15,6 +16,10 @@
 		apply();
 		mq.addEventListener('change', apply);
 		return () => mq.removeEventListener('change', apply);
+	});
+	$effect(() => {
+		document.documentElement.classList.toggle('plain', $font === 'plain');
+		document.documentElement.classList.toggle('fancy', $font === 'fancy');
 	});
 
 	initLifecycle();

@@ -282,7 +282,7 @@
 		class="pointer-events-none absolute inset-0 z-40 m-4 rounded-xl border-2 border-dashed border-black/20 bg-[#f1ebd9]/50 backdrop-blur-[1px] transition-all duration-150 dark:border-white/20 dark:bg-black/50"
 	>
 		<span
-			class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center font-patrick-hand text-lg font-bold tracking-wide text-black/40 dark:text-[#f1ebd9]"
+			class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center font-main text-lg font-bold tracking-wide text-black/40 dark:text-[#f1ebd9]"
 		>
 			Drop note here
 		</span>
@@ -322,7 +322,7 @@
 					<div class="pointer-events-none absolute top-0 left-0 size-10 opacity-0"></div>
 				{/each}
 				<div class="flex items-center gap-2">
-					<span class="font-patrick-hand text-xl font-bold tracking-wide transition-all">
+					<span class="font-main text-xl font-bold tracking-wide transition-all">
 						{status.message}
 					</span>
 				</div>
@@ -390,7 +390,7 @@
 						column.specialType
 					)}"
 				>
-					<span class="mb-2 font-patrick-hand text-7xl font-bold">{column.name}</span>
+					<span class="mb-2 font-main text-7xl font-bold">{column.name}</span>
 					<div class="absolute top-22 right-4 z-10">
 						<SortFilter
 							activeSortKey={column.sortKey}
@@ -438,7 +438,7 @@
 						<div
 							class="flex w-full shrink-0 items-center justify-between border-b-2 border-gray-500 px-1 pb-2"
 						>
-							<span class="font-patrick-hand text-5xl font-bold">{column.name}</span>
+							<span class="font-main text-5xl font-bold">{column.name}</span>
 							<SortFilter
 								activeSortKey={column.sortKey}
 								activeFilters={column.filters}
@@ -468,7 +468,7 @@
 											{#each columnItems as col (col.position)}
 												{#if col.position !== scrollIdx}
 													<button
-														class="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-4 py-2 font-patrick-hand text-2xl font-bold tracking-wide shadow-[3px_3px_0px_#000] transition-all hover:bg-amber-200 active:translate-y-0.5 active:shadow-none"
+														class="flex items-center gap-2 rounded-xl border-2 border-black bg-white px-4 py-2 font-main text-2xl font-bold tracking-wide shadow-[3px_3px_0px_#000] transition-all hover:bg-amber-200 active:translate-y-0.5 active:shadow-none"
 														onclick={() => {
 															scrollIdx = col.position;
 															moveNote(holdedNoteId ?? '', col.id);

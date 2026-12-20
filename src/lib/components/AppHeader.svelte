@@ -59,7 +59,7 @@
 				<div
 					class="flex size-14 items-center justify-center rounded-full border border-dashed border-gray-300"
 				></div>
-				<h1 class="font-patrick-hand text-3xl font-bold text-gray-400">No project selected</h1>
+				<h1 class="font-main text-3xl font-bold text-gray-400">No project selected</h1>
 			{/if}
 		</div>
 		<div class="flex">

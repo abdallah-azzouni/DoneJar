@@ -165,7 +165,7 @@
 					<foreignObject x="20" y="20" width="170" height="190">
 						<div class="flex h-full items-end justify-start" xmlns="http://www.w3.org/1999/xhtml">
 							<span
-								class="line-clamp-1 font-patrick-hand text-2xl decoration-2"
+								class="line-clamp-1 font-main text-2xl decoration-2"
 								style="color: {textColorFromHex(
 									note.color
 								)}; line-height:1; text-decoration-line: {isPast

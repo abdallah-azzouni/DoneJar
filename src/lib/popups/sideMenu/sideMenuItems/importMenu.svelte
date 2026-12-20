@@ -73,7 +73,7 @@
 		<Dialog.Content
 			class="fixed top-[5%] left-1/2 z-9998 h-fit max-h-[90vh] w-[90vw] -translate-x-1/2 justify-self-center overflow-y-auto rounded-2xl p-6 text-text-main shadow-lg sm:w-[50vw] lg:w-[40vw]"
 		>
-			<h2 class="mb-6 font-patrick-hand text-2xl font-bold">Import 📥</h2>
+			<h2 class="mb-6 font-main text-2xl font-bold">Import 📥</h2>
 
 			<!-- Drop zone -->
 			<button
@@ -93,7 +93,7 @@
 				onclick={() => fileInput.click()}
 			>
 				<span class="text-4xl">📂</span>
-				<span class="font-patrick-hand text-lg text-gray-500">
+				<span class="font-main text-lg text-gray-500">
 					{dragOver ? 'Drop it!' : 'Click or drag a JSON file here'}
 				</span>
 			</button>
@@ -108,7 +108,7 @@
 			<!-- Selected file -->
 			{#if selectedFile}
 				<div class="doodle-border mt-4 flex items-center justify-between rounded-lg px-4 py-2">
-					<span class="font-patrick-hand text-lg">📄 {selectedFile.name}</span>
+					<span class="font-main text-lg">📄 {selectedFile.name}</span>
 					<button class="text-gray-400 hover:text-red-400" onclick={removeFile}>✕</button>
 				</div>
 			{/if}
@@ -116,13 +116,13 @@
 			<!-- Actions -->
 			<div class="mt-6 flex justify-end gap-3">
 				<button
-					class="doodle-border rounded-lg px-4 py-2 font-patrick-hand text-lg hover:bg-gray-100 hover:text-neutral-900"
+					class="doodle-border rounded-lg px-4 py-2 font-main text-lg hover:bg-gray-100 hover:text-neutral-900"
 					onclick={() => importStore.close()}
 				>
 					Cancel
 				</button>
 				<button
-					class="doodle-border rounded-lg bg-yellow-300 px-4 py-2 font-patrick-hand text-lg hover:bg-yellow-400 disabled:opacity-40"
+					class="doodle-border rounded-lg bg-yellow-300 px-4 py-2 font-main text-lg hover:bg-yellow-400 disabled:opacity-40"
 					disabled={!canImport || importing}
 					onclick={handleImport}
 				>

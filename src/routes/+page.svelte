@@ -21,8 +21,8 @@
 	<!-- Hero Section -->
 	<section class="container mx-auto px-6 py-20 md:py-32">
 		<div class="flex flex-col items-center text-center">
-			<h1 class="mb-6 font-patrick-hand text-6xl font-bold text-gray-900 md:text-8xl">DoneJar</h1>
-			<p class="mb-4 max-w-3xl font-patrick-hand text-3xl text-gray-700 md:text-5xl">
+			<h1 class="mb-6 font-main text-6xl font-bold text-gray-900 md:text-8xl">DoneJar</h1>
+			<p class="mb-4 max-w-3xl font-main text-3xl text-gray-700 md:text-5xl">
 				Turn Completed Tasks Into Satisfaction
 			</p>
 			<p class="mb-12 max-w-2xl text-xl text-gray-600 md:text-2xl">
@@ -32,7 +32,7 @@
 
 			<button
 				onclick={getStarted}
-				class="doodle-border group relative overflow-hidden bg-yellow-400 px-12 py-4 font-patrick-hand text-3xl font-bold text-gray-900 transition-all duration-300 hover:scale-105 hover:bg-yellow-500"
+				class="doodle-border group relative overflow-hidden bg-yellow-400 px-12 py-4 font-main text-3xl font-bold text-gray-900 transition-all duration-300 hover:scale-105 hover:bg-yellow-500"
 			>
 				Get Started
 			</button>
@@ -50,7 +50,7 @@
 	<!-- How It Works Section -->
 	<section class="bg-amber-50 py-20">
 		<div class="container mx-auto px-6">
-			<h2 class="mb-16 text-center font-patrick-hand text-5xl font-bold text-gray-900 md:text-6xl">
+			<h2 class="mb-16 text-center font-main text-5xl font-bold text-gray-900 md:text-6xl">
 				How It Works
 			</h2>
 
@@ -58,7 +58,7 @@
 				<!-- Step 1 -->
 				<div class="flex flex-col items-center text-center">
 					<div
-						class="doodle-border mb-6 flex h-20 w-20 items-center justify-center bg-blue-400 font-patrick-hand text-4xl font-bold text-white"
+						class="doodle-border mb-6 flex h-20 w-20 items-center justify-center bg-blue-400 font-main text-4xl font-bold text-white"
 					>
 						1
 					</div>
@@ -67,7 +67,7 @@
 						alt="Screenshot showing a user creating a new sticky note task by clicking the plus button in the TODO column"
 						class="doodle-border mb-6 h-full w-full rounded-lg object-contain shadow-lg"
 					/>
-					<h3 class="mb-3 font-patrick-hand text-3xl font-bold text-gray-900">Create Your Tasks</h3>
+					<h3 class="mb-3 font-main text-3xl font-bold text-gray-900">Create Your Tasks</h3>
 					<p class="text-lg text-gray-600">
 						Add your to-dos as colorful sticky notes in your TODO column
 					</p>
@@ -76,7 +76,7 @@
 				<!-- Step 2 -->
 				<div class="flex flex-col items-center text-center">
 					<div
-						class="doodle-border mb-6 flex h-20 w-20 items-center justify-center bg-green-400 font-patrick-hand text-4xl font-bold text-white"
+						class="doodle-border mb-6 flex h-20 w-20 items-center justify-center bg-green-400 font-main text-4xl font-bold text-white"
 					>
 						2
 					</div>
@@ -85,7 +85,7 @@
 						alt="Screenshot showing a sticky note being dragged from TODO to DOING column with a smooth animation"
 						class="doodle-border mb-6 h-full w-full rounded-lg object-contain shadow-lg"
 					/>
-					<h3 class="mb-3 font-patrick-hand text-3xl font-bold text-gray-900">Drag & Drop</h3>
+					<h3 class="mb-3 font-main text-3xl font-bold text-gray-900">Drag & Drop</h3>
 					<p class="text-lg text-gray-600">
 						Move tasks through TODO, DOING, and DONE with simple drag and drop
 					</p>
@@ -94,7 +94,7 @@
 				<!-- Step 3 -->
 				<div class="flex flex-col items-center text-center">
 					<div
-						class="doodle-border mb-6 flex h-20 w-20 items-center justify-center bg-purple-400 font-patrick-hand text-4xl font-bold text-white"
+						class="doodle-border mb-6 flex h-20 w-20 items-center justify-center bg-purple-400 font-main text-4xl font-bold text-white"
 					>
 						3
 					</div>
@@ -103,9 +103,7 @@
 						alt="Screenshot of a jar filling up with colorful crumpled paper notes as tasks are completed, showing visual progress and satisfaction"
 						class="doodle-border mb-6 h-full w-full rounded-lg object-contain shadow-lg"
 					/>
-					<h3 class="mb-3 font-patrick-hand text-3xl font-bold text-gray-900">
-						Watch Your Jar Fill
-					</h3>
+					<h3 class="mb-3 font-main text-3xl font-bold text-gray-900">Watch Your Jar Fill</h3>
 					<p class="text-lg text-gray-600">
 						See your accomplishments pile up in a satisfying jar visualization
 					</p>
@@ -117,7 +115,7 @@
 	<!-- Features Section -->
 	<section class="py-20">
 		<div class="container mx-auto px-6">
-			<h2 class="mb-16 text-center font-patrick-hand text-5xl font-bold text-gray-900 md:text-6xl">
+			<h2 class="mb-16 text-center font-main text-5xl font-bold text-gray-900 md:text-6xl">
 				Why You'll Love It
 			</h2>
 
@@ -129,9 +127,7 @@
 						alt="Illustration of sticky notes being dragged between columns with smooth animations and intuitive gestures"
 						class=" mb-6 h-75 rounded-lg object-contain"
 					/>
-					<h3 class=" mb-3 font-patrick-hand text-3xl font-bold text-gray-900">
-						Intuitive Drag & Drop
-					</h3>
+					<h3 class=" mb-3 font-main text-3xl font-bold text-gray-900">Intuitive Drag & Drop</h3>
 					<p class="mb-6 text-lg text-gray-600">
 						Managing tasks feels natural and fun. No complicated menus or settings—just drag and
 						drop.
@@ -147,9 +143,7 @@
 							class="mb-6 h-75 rounded-lg object-contain"
 						/>
 					</center>
-					<h3 class="mb-3 font-patrick-hand text-3xl font-bold text-gray-900">
-						Visual Satisfaction
-					</h3>
+					<h3 class="mb-3 font-main text-3xl font-bold text-gray-900">Visual Satisfaction</h3>
 					<p class="text-lg text-gray-600">
 						Watch your completed tasks accumulate in a jar with delightful physics. Feel the
 						progress!
@@ -163,7 +157,7 @@
 						alt="Screenshot showing multiple project tabs with different colors, demonstrating organized project management"
 						class="mb-6 h-75 object-contain not-last-of-type:rounded-lg"
 					/>
-					<h3 class="mb-3 font-patrick-hand text-3xl font-bold text-gray-900">Multiple Projects</h3>
+					<h3 class="mb-3 font-main text-3xl font-bold text-gray-900">Multiple Projects</h3>
 					<p class="text-lg text-gray-600">
 						Organize work, personal life, and side projects separately. Keep everything in one
 						place.
@@ -177,7 +171,7 @@
 	<section class="bg-amber-50 py-20">
 		<div class="container mx-auto px-6">
 			<div class="doodle-border mx-auto max-w-3xl bg-white p-12 text-center shadow-xl">
-				<p class="mb-6 font-patrick-hand text-3xl text-gray-700 italic">
+				<p class="mb-6 font-main text-3xl text-gray-700 italic">
 					"Finally, a to-do app that doesn't feel like work. Watching my jar fill up keeps me
 					motivated!"
 				</p>
@@ -189,7 +183,7 @@
 	<!-- Final CTA Section -->
 	<section class="py-20">
 		<div class="container mx-auto px-6 text-center">
-			<h2 class="mb-6 font-patrick-hand text-5xl font-bold text-gray-900 md:text-6xl">
+			<h2 class="mb-6 font-main text-5xl font-bold text-gray-900 md:text-6xl">
 				Ready to Make Task Tracking Fun?
 			</h2>
 			<p class="mb-10 text-2xl text-gray-600">
@@ -197,7 +191,7 @@
 			</p>
 			<button
 				onclick={getStarted}
-				class="doodle-border group relative overflow-hidden bg-yellow-400 px-12 py-4 font-patrick-hand text-3xl font-bold text-gray-900 transition-all duration-300 hover:scale-105 hover:bg-yellow-500"
+				class="doodle-border group relative overflow-hidden bg-yellow-400 px-12 py-4 font-main text-3xl font-bold text-gray-900 transition-all duration-300 hover:scale-105 hover:bg-yellow-500"
 			>
 				Get Started
 			</button>
@@ -209,13 +203,13 @@
 		<div class="container mx-auto px-6">
 			<div class="flex flex-col items-center justify-between md:flex-row">
 				<div class="flex flex-col">
-					<p class="mb-4 font-patrick-hand text-2xl text-gray-600 md:mb-0">© 2026 DoneJar</p>
+					<p class="mb-4 font-main text-2xl text-gray-600 md:mb-0">© 2026 DoneJar</p>
 					<div class="flex gap-2">
 						<a
 							href={resolve('/privacy')}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="font-patrick-hand text-lg text-gray-700 transition-colors hover:text-gray-900"
+							class="font-main text-lg text-gray-700 transition-colors hover:text-gray-900"
 						>
 							Privacy
 						</a>
@@ -224,7 +218,7 @@
 							href={resolve('/terms')}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="font-patrick-hand text-lg text-gray-700 transition-colors hover:text-gray-900"
+							class="font-main text-lg text-gray-700 transition-colors hover:text-gray-900"
 						>
 							Terms
 						</a>
@@ -235,13 +229,13 @@
 						href="https://github.com/abdallah-azzouni/DoneJar"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="font-patrick-hand text-xl text-gray-600 transition-colors hover:text-gray-900"
+						class="font-main text-xl text-gray-600 transition-colors hover:text-gray-900"
 					>
 						GitHub
 					</a>
 					<button
 						onclick={getStarted}
-						class="font-patrick-hand text-xl text-gray-600 transition-colors hover:text-gray-900"
+						class="font-main text-xl text-gray-600 transition-colors hover:text-gray-900"
 					>
 						Get Started
 					</button>

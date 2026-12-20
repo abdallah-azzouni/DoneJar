@@ -78,7 +78,7 @@
 		>
 			{#each row.items.filter((item) => item.id !== profileId) as item (item.id)}
 				<button
-					class="doodle-border w-full rounded-lg p-2 text-left font-patrick-hand text-xl disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+					class="doodle-border w-full rounded-lg p-2 text-left font-main text-xl disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
 					disabled={disabledIds.includes(item.id)}
 					onclick={() => {
 						sideMenuStore.close();
@@ -94,7 +94,7 @@
 
 	{#if getAppState() === UserState.LOGGED_IN && onlineState.value}
 		<button
-			class="doodle-border mb-4 flex w-full shrink-0 items-center gap-4 rounded-lg bg-panel p-1.5 text-left font-patrick-hand text-xl"
+			class="doodle-border mb-4 flex w-full shrink-0 items-center gap-4 rounded-lg bg-panel p-1.5 text-left font-main text-xl"
 			onclick={() => {
 				sideMenuStore.close();
 				sideMenuRows[3].items[0].action();
@@ -104,9 +104,7 @@
 			<div
 				class="justify-content-center relative flex h-12 w-12 shrink-0 items-center overflow-hidden rounded-full border-2 border-black bg-white transition-opacity focus:outline-none"
 			>
-				<span
-					class="w-full text-center font-patrick-hand text-2xl leading-none font-bold text-black"
-				>
+				<span class="w-full text-center font-main text-2xl leading-none font-bold text-black">
 					{(profile.display_name?.match(/\b\w/g)?.join('').slice(0, 2) || '').toUpperCase() ?? '?'}
 				</span>
 			</div>
@@ -115,7 +113,7 @@
 		</button>
 	{:else}
 		<button
-			class="doodle-border mb-4 w-full rounded-lg bg-panel p-2 text-left font-patrick-hand text-xl"
+			class="doodle-border mb-4 w-full rounded-lg bg-panel p-2 text-left font-main text-xl"
 			onclick={() => {
 				sideMenuStore.close();
 				goto(resolve('/auth/login'));

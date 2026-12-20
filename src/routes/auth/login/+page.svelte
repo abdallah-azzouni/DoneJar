@@ -378,7 +378,7 @@
 			href={resolve('/privacy')}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="font-patrick-hand text-lg text-gray-700 transition-colors hover:text-gray-900"
+			class="font-main text-lg text-gray-700 transition-colors hover:text-gray-900"
 		>
 			Privacy
 		</a>
@@ -387,7 +387,7 @@
 			href={resolve('/terms')}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="font-patrick-hand text-lg text-gray-700 transition-colors hover:text-gray-900"
+			class="font-main text-lg text-gray-700 transition-colors hover:text-gray-900"
 		>
 			Terms
 		</a>

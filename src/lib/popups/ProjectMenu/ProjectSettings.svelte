@@ -159,7 +159,7 @@
 			class="fixed top-[7.5vh] left-1/2 z-9998 mx-auto h-[85vh] max-w-[90vw] -translate-x-1/2 overflow-hidden rounded-xl border-2 border-black p-6 shadow-[6px_6px_0px_rgba(0,0,0,0.15)]"
 		>
 			<form onsubmit={handleSubmit} class="flex h-full min-h-0 flex-col text-text-main">
-				<h1 class="text-center font-patrick-hand text-3xl font-bold tracking-wide uppercase">
+				<h1 class="text-center font-main text-3xl font-bold tracking-wide uppercase">
 					{#if newProject.id === ''}Create Project{:else}Edit Project{/if}
 				</h1>
 				<div class="flex-1 overflow-y-auto p-4">
@@ -178,7 +178,7 @@
 
 						<!-- Project Color (Imported from Note Component) -->
 						<div>
-							<span class="mb-2 block font-patrick-hand text-xl font-bold">Project Color</span>
+							<span class="mb-2 block font-main text-xl font-bold">Project Color</span>
 							<div class="flex flex-wrap gap-2">
 								{#each DEFAULT_MENU_COLORS as paletteColor (paletteColor)}
 									<button
@@ -212,7 +212,7 @@
 						<!-- Max Capacity (Range + Number Input) -->
 						<div>
 							<div class="mb-2 flex items-center gap-3">
-								<span class="font-patrick-hand text-xl font-bold">Max Capacity</span>
+								<span class="font-main text-xl font-bold">Max Capacity</span>
 								<input
 									type="number"
 									bind:value={newProject.maxCapacity}
@@ -221,7 +221,7 @@
 									max="500"
 									required
 								/>
-								<span class="ml-auto font-patrick-hand text-sm text-gray-500"
+								<span class="ml-auto font-main text-sm text-gray-500"
 									>Items auto-resize to fit in the jar</span
 								>
 							</div>
@@ -237,7 +237,7 @@
 						<!-- Project Type (Only on Create) -->
 						<!-- {#if newProject.id === ''}
 							<div>
-								<span class="mb-2 block font-patrick-hand text-xl font-bold">Type</span>
+								<span class="mb-2 block font-main text-xl font-bold">Type</span>
 								<select
 									bind:value={newProject.type}
 									class="w-full cursor-pointer rounded-xl border-2 border-black bg-panel px-4 py-3 font-bold shadow-[2px_2px_0px_rgba(0,0,0,1)] focus:outline-none"
@@ -259,9 +259,9 @@
 										<table class="w-full border-collapse text-left">
 											<thead>
 												<tr class="border-b-2 border-black/20">
-													<th class="py-2 font-patrick-hand text-lg">Name</th>
-													<th class="py-2 text-center font-patrick-hand text-lg">Inbox</th>
-													<th class="py-2 text-center font-patrick-hand text-lg">Jar</th>
+													<th class="py-2 font-main text-lg">Name</th>
+													<th class="py-2 text-center font-main text-lg">Inbox</th>
+													<th class="py-2 text-center font-main text-lg">Jar</th>
 													<th class="w-10"></th>
 												</tr>
 											</thead>
@@ -303,7 +303,7 @@
 										</table>
 									</div>
 								{:else}
-									<p class="mb-4 text-center font-patrick-hand text-lg text-gray-500">
+									<p class="mb-4 text-center font-main text-lg text-gray-500">
 										No columns yet. Add one below.
 									</p>
 								{/if}

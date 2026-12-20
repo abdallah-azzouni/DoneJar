@@ -1,17 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-	--font-patrick-hand: 'Patrick Hand', cursive;
+	--font-main: 'Patrick Hand', cursive;
 	--color-page: #f4efe6;
 	--color-panel: #ffffff;
 	--color-sidebar: #e6dec9;
 	--color-border-main: #000000;
 	--color-text-main: #171717;
 	--color-active: #fff085;
+}
+
+.plain {
+	--font-main: ui-sans-serif, system-ui, sans-serif;
+	--font-weight-bold: 600;
+}
+
+.fancy {
+	--font-main: ui-serif, Georgia, serif;
+	--font-weight-bold: 600;
 }
 
 .dark {
@@ -22,6 +31,10 @@
 	--color-border-main: #7c6f64;
 	--color-text-main: #f1f1f1;
 	--color-active: #575342;
+}
+
+html {
+	font-size-adjust: 0.467;
 }
 
 /* Base Styles & HTML Overrides */

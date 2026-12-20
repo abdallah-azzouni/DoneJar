@@ -186,13 +186,13 @@
 		>
 			<!-- Header with sketchy accent -->
 			<div class="flex items-center justify-between border-b-2 border-black/80 pb-3">
-				<Dialog.Title class="font-patrick-hand text-2xl font-bold tracking-wide text-red-600">
+				<Dialog.Title class="font-main text-2xl font-bold tracking-wide text-red-600">
 					⚠️ Delete Account?
 				</Dialog.Title>
 			</div>
 
 			<Dialog.Description
-				class="mt-4 font-patrick-hand text-lg leading-relaxed text-gray-800 text-text-main"
+				class="mt-4 font-main text-lg leading-relaxed text-gray-800 text-text-main"
 			>
 				Are you sure you want to delete your account? This action is <strong
 					class="underline decoration-red-500 decoration-2">irreversible</strong
@@ -200,7 +200,7 @@
 			</Dialog.Description>
 
 			<div
-				class="mt-5 flex flex-col gap-3 font-patrick-hand text-base font-bold text-gray-800 text-text-main"
+				class="mt-5 flex flex-col gap-3 font-main text-base font-bold text-gray-800 text-text-main"
 			>
 				<!-- OTP Input Row -->
 				<div
@@ -213,7 +213,7 @@
 						bind:value={otpCode}
 						inputmode="numeric"
 						placeholder="123456"
-						class="w-32 rounded-lg border-2 border-black bg-panel px-3 py-1 text-center font-patrick-hand text-xl font-bold tracking-widest text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:ring-2 focus:ring-black focus:outline-none"
+						class="w-32 rounded-lg border-2 border-black bg-panel px-3 py-1 text-center font-main text-xl font-bold tracking-widest text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:ring-2 focus:ring-black focus:outline-none"
 					/>
 				</div>
 
@@ -232,13 +232,13 @@
 						type="text"
 						bind:value={textConfirm}
 						placeholder="DELETE"
-						class="w-36 rounded-lg border-2 border-black bg-panel px-3 py-1 text-center font-patrick-hand text-xl font-bold tracking-wider text-red-600 uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:ring-2 focus:ring-red-500 focus:outline-none"
+						class="w-36 rounded-lg border-2 border-black bg-panel px-3 py-1 text-center font-main text-xl font-bold tracking-wider text-red-600 uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:ring-2 focus:ring-red-500 focus:outline-none"
 					/>
 				</div>
 			</div>
 
 			<!-- Action Buttons -->
-			<div class="mt-6 flex justify-end gap-3 font-patrick-hand text-lg">
+			<div class="mt-6 flex justify-end gap-3 font-main text-lg">
 				<button
 					type="button"
 					class="rounded-xl border-2 border-black bg-gray-200 px-5 py-1.5 font-bold text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5 hover:bg-gray-300 active:translate-y-0 active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)]"
@@ -276,7 +276,7 @@
 			>
 				<!-- Avatar -->
 				<div
-					class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-black bg-white font-patrick-hand text-2xl font-bold text-black"
+					class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-black bg-white font-main text-2xl font-bold text-black"
 				>
 					{(profile.display_name?.match(/\b\w/g)?.join('').slice(0, 2) || '').toUpperCase() ?? '?'}
 				</div>
@@ -288,7 +288,7 @@
 							<input
 								type="text"
 								bind:value={nameValue}
-								class="w-full rounded-md border-2 border-black bg-panel px-2 py-0.5 font-patrick-hand text-lg font-bold focus:outline-none"
+								class="w-full rounded-md border-2 border-black bg-panel px-2 py-0.5 font-main text-lg font-bold focus:outline-none"
 								onkeydown={(e) => {
 									if (e.key === 'Enter') saveName();
 									if (e.key === 'Escape') {
@@ -298,14 +298,14 @@
 								}}
 							/>
 							<button
-								class="rounded-md border-2 border-black bg-panel px-2 py-0.5 font-patrick-hand text-xs font-bold hover:bg-gray-100"
+								class="rounded-md border-2 border-black bg-panel px-2 py-0.5 font-main text-xs font-bold hover:bg-gray-100"
 								onclick={saveName}
 								disabled={savingName}
 							>
 								{savingName ? '...' : '✓'}
 							</button>
 							<button
-								class="rounded-md border-2 border-black bg-panel px-2 py-0.5 font-patrick-hand text-xs font-bold hover:bg-gray-100"
+								class="rounded-md border-2 border-black bg-panel px-2 py-0.5 font-main text-xs font-bold hover:bg-gray-100"
 								onclick={() => {
 									editingName = false;
 									nameValue = profile.display_name ?? '';
@@ -315,7 +315,7 @@
 						</div>
 					{:else}
 						<button
-							class="flex items-center gap-1.5 font-patrick-hand text-xl font-bold hover:opacity-80"
+							class="flex items-center gap-1.5 font-main text-xl font-bold hover:opacity-80"
 							onclick={startEditing}
 							title="Edit display name"
 						>
@@ -339,7 +339,7 @@
 			<div class="flex shrink-0 border-b-2 border-black">
 				{#each tabs as tab (tab.id)}
 					<button
-						class="flex-1 border-r-2 border-black py-2.5 font-patrick-hand text-sm font-bold transition-colors last:border-r-0
+						class="flex-1 border-r-2 border-black py-2.5 font-main text-sm font-bold transition-colors last:border-r-0
                     {activeTab === tab.id
 							? 'bg-[#f5a623] text-black'
 							: 'bg-panel text-gray-500 hover:bg-orange-50'}"
@@ -357,14 +357,14 @@
 					<div class="space-y-4">
 						<!-- Password -->
 						<div class="doodle-border rounded-xl bg-panel p-3.5">
-							<p class="font-patrick-hand text-sm font-bold">Password & Auth</p>
+							<p class="font-main text-sm font-bold">Password & Auth</p>
 							<p class="mb-2 text-xs text-gray-600">
 								Update your password anytime. You'll need to enter your current password to save
 								changes.
 							</p>
 
 							<button
-								class="rounded-lg border-2 border-black bg-panel px-3 py-1.5 font-patrick-hand text-xs font-bold hover:bg-gray-100"
+								class="rounded-lg border-2 border-black bg-panel px-3 py-1.5 font-main text-xs font-bold hover:bg-gray-100"
 								onclick={() => {
 									close();
 									goto(resolve(ROUTES.PASSWORD_RESET));
@@ -403,7 +403,7 @@
 											</div>
 											{#if session.session_id !== currentSessionId()}
 												<button
-													class="shrink-0 rounded-md border border-red-500 bg-panel px-2 py-0.5 font-patrick-hand text-xs font-bold text-red-600 hover:bg-red-50"
+													class="shrink-0 rounded-md border border-red-500 bg-panel px-2 py-0.5 font-main text-xs font-bold text-red-600 hover:bg-red-50"
 													onclick={() => userSessionsStore.kickDevice(session.session_id)}
 													disabled={session.isKicking}
 												>
@@ -418,7 +418,7 @@
 
 						<!-- Logout -->
 						<button
-							class="w-full rounded-xl border-2 border-black bg-panel py-2.5 font-patrick-hand text-sm font-bold text-red-600 transition-colors hover:bg-red-50"
+							class="w-full rounded-xl border-2 border-black bg-panel py-2.5 font-main text-sm font-bold text-red-600 transition-colors hover:bg-red-50"
 							onclick={HandleLogout}
 						>
 							🚪 Log Out
@@ -427,12 +427,12 @@
 				{:else if activeTab === 'danger'}
 					<div class="space-y-3">
 						<div class="doodle-border rounded-xl bg-panel p-3.5">
-							<p class="font-patrick-hand text-sm font-bold">Export Data</p>
+							<p class="font-main text-sm font-bold">Export Data</p>
 							<p class="mb-2 text-xs text-gray-600">
 								Download a full backup of all your notes and jars.
 							</p>
 							<button
-								class="rounded-lg border-2 border-black bg-panel px-3 py-1.5 font-patrick-hand text-xs font-bold hover:bg-gray-100"
+								class="rounded-lg border-2 border-black bg-panel px-3 py-1.5 font-main text-xs font-bold hover:bg-gray-100"
 								onclick={exportRedirect}
 							>
 								🍰 Go to Export
@@ -440,11 +440,11 @@
 						</div>
 
 						<div class="doodle-border rounded-xl bg-panel p-3.5">
-							<p class="font-patrick-hand text-sm font-bold text-red-800">Delete Account</p>
+							<p class="font-main text-sm font-bold text-red-800">Delete Account</p>
 							<p class="mb-2 text-xs text-red-600">Permanently delete your account and all data.</p>
 							<button
 								type="button"
-								class="rounded-lg border border-red-400 bg-panel px-3 py-1.5 font-patrick-hand text-xs font-bold text-red-500"
+								class="rounded-lg border border-red-400 bg-panel px-3 py-1.5 font-main text-xs font-bold text-red-500"
 								onclick={() => handleDeleteAccount()}
 							>
 								🗑 Delete Account
@@ -461,10 +461,7 @@
 				<span class="text-xxs font-mono text-gray-400 select-all" title="User ID"
 					>{profile.id ?? ''}</span
 				>
-				<button
-					class="font-patrick-hand text-xs font-bold text-gray-500 hover:text-black"
-					onclick={close}
-				>
+				<button class="font-main text-xs font-bold text-gray-500 hover:text-black" onclick={close}>
 					Close ✕
 				</button>
 			</div>

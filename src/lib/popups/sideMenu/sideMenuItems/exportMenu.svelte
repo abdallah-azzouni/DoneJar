@@ -109,12 +109,12 @@
 			class="fixed top-[5%] left-1/2 z-9998 h-fit w-[90vw] -translate-x-1/2 justify-self-center rounded-2xl p-6  text-text-main shadow-lg sm:w-[50vw] lg:w-[40vw]"
 		>
 			<div>
-				<h2 class="mb-6 font-patrick-hand text-2xl font-bold">Export 📤</h2>
+				<h2 class="mb-6 font-main text-2xl font-bold">Export 📤</h2>
 
 				<!-- Select all row -->
 				<div class="mb-3 flex items-center justify-between border-b border-gray-200 pb-3">
 					<label
-						class="flex cursor-pointer items-center gap-2 font-patrick-hand text-base text-gray-500 select-none"
+						class="flex cursor-pointer items-center gap-2 font-main text-base text-gray-500 select-none"
 					>
 						<input
 							type="checkbox"
@@ -125,7 +125,7 @@
 						/>
 						Select all
 					</label>
-					<span class="font-patrick-hand text-sm text-gray-400">
+					<span class="font-main text-sm text-gray-400">
 						{totalSelectedProjects} of {projectStore.projects.length} projects
 					</span>
 				</div>
@@ -145,7 +145,7 @@
 										checked={selectedProjects.has(project.id)}
 										onchange={() => toggleProject(project.id)}
 									/>
-									<span class="flex-1 text-left font-patrick-hand text-lg">
+									<span class="flex-1 text-left font-main text-lg">
 										{project.name}
 									</span>
 								</div>
@@ -156,13 +156,13 @@
 				<!-- Actions -->
 				<div class="mt-6 flex justify-end gap-3">
 					<button
-						class="doodle-border rounded-lg px-4 py-2 font-patrick-hand text-lg hover:bg-gray-100 hover:text-neutral-900"
+						class="doodle-border rounded-lg px-4 py-2 font-main text-lg hover:bg-gray-100 hover:text-neutral-900"
 						onclick={exportStore.close}
 					>
 						Cancel
 					</button>
 					<button
-						class="doodle-border rounded-lg bg-yellow-300 px-4 py-2 font-patrick-hand text-lg hover:bg-yellow-400 disabled:opacity-40"
+						class="doodle-border rounded-lg bg-yellow-300 px-4 py-2 font-main text-lg hover:bg-yellow-400 disabled:opacity-40"
 						disabled={!canExport || loading}
 						onclick={handleExport}
 					>

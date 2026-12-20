@@ -48,6 +48,7 @@
 	"dependencies": {
 		"@atlaskit/pragmatic-drag-and-drop": "^1.8.1",
 		"@atlaskit/pragmatic-drag-and-drop-hitbox": "^1.2.0",
+		"@fontsource/patrick-hand": "^5.3.1",
 		"@internationalized/date": "^3.12.4",
 		"@sentry/sveltekit": "^10.76.2",
 		"@supabase/supabase-js": "^2.118.0",

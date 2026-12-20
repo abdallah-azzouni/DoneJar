@@ -192,7 +192,7 @@
 					{/if}
 				</form>
 				<div
-					class="flex w-full flex-col gap-1 overflow-y-auto border-gray-500 pl-4 font-patrick-hand text-xl sm:w-5/6 sm:overflow-hidden sm:border-l-2 md:w-2/3 lg:w-1/2 xl:w-2/5 2xl:w-1/3"
+					class="flex w-full flex-col gap-1 overflow-y-auto border-gray-500 pl-4 font-main text-xl sm:w-5/6 sm:overflow-hidden sm:border-l-2 md:w-2/3 lg:w-1/2 xl:w-2/5 2xl:w-1/3"
 				>
 					<div
 						class="space-y-2 overflow-x-hidden overflow-y-auto *:flex *:flex-row *:gap-3 sm:space-y-0 sm:*:flex-col sm:*:gap-0"
@@ -294,7 +294,7 @@
 							<span class="mb-1 block"
 								>{readOnly && !workingNote.priority ? 'No Priority' : 'Priority'}</span
 							>
-							<div class="flex w-full items-center gap-2 font-patrick-hand text-2xl">
+							<div class="flex w-full items-center gap-2 font-main text-2xl">
 								<button
 									class="doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
 									'low'

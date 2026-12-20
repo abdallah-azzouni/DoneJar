@@ -13,11 +13,11 @@
 	import { projectStore } from '$lib/stores/projects.svelte';
 	import { columnRepository } from '$lib/db/dal';
 	import { searchQuery } from '$lib/stores/search';
-	import { openNoteMenu, noteMenu } from '$lib/stores/dialog';
+	import { openNoteMenu, noteMenu, confirmMenu } from '$lib/stores/dialog';
 
 	// actions
 	import { moveNote } from '$lib/actions';
-	import type { ColumnWithNotes } from '$lib/types';
+	import { type ColumnWithNotes, emptyColumn } from '$lib/types';
 	import { notify } from '$lib/stores/notificationStore';
 	import { columnService } from '$lib/db/dal';
 
@@ -27,7 +27,9 @@
 	} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 	import { fade, fly } from 'svelte/transition';
 	import { getSortComparator } from '$lib/sort';
-	import { SvelteSet, MediaQuery } from 'svelte/reactivity';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { MAX_COLUMNS, MAX_COLUMN_NAME_LENGTH } from '$lib/constants';
+	import { nanoid } from 'nanoid';
 
 	let jarMenuOpen = $state(false);
 	const isWide = new MediaQuery('(min-width: 640px)');
@@ -177,18 +179,8 @@
 		};
 	}
 
-	// Utility to determine column width classes based on project and column types
-	function getColumnClass(
-		projectType: string | undefined,
-		specialType: 'jar' | 'inbox' | null | undefined
-	): string {
-		if (projectType === 'default' && specialType === 'inbox') {
-			return 'w-2/3';
-		} else if (projectType !== 'default') {
-			return 'w-full';
-		} else {
-			return 'w-1/3';
-		}
+	function getColumnClass(specialType: 'jar' | 'inbox' | null | undefined): string {
+		return specialType === 'inbox' ? 'w-[200%]' : 'w-full';
 	}
 
 	function getJarStatus(count: number) {
@@ -275,6 +267,182 @@
 			}
 		}
 	}
+
+	// =====================================================================
+	// EDIT MODE
+	// =====================================================================
+	let editMode = $state(false);
+	let saving = $state(false);
+	let draftColumns = $state<ColumnWithNotes[]>([]);
+	let addMenuOpen = $state(false);
+	let lastAddedId = $state<string | null>(null);
+	const draftHasJar = $derived(draftColumns.some((c) => c.specialType === 'jar'));
+
+	// Title size steps down as columns are added. With 3 columns or fewer it stays
+	// the original text-7xl, so the existing look does not change.
+	const titleSize = $derived.by(() => {
+		const n = editMode ? draftColumns.length : columnItems.length;
+		if (n <= 3) return 'text-7xl';
+		if (n === 4) return 'text-5xl max-w-full truncate';
+		return 'text-3xl max-w-full truncate';
+	});
+	// Edit-mode input titles are one step smaller than view mode.
+	const editTitleSize = $derived.by(() => {
+		const n = draftColumns.length;
+		if (n <= 3) return 'text-5xl';
+		if (n === 4) return 'text-4xl';
+		return 'text-2xl';
+	});
+
+	// Shared look for small edit-mode buttons (matches the existing doodle buttons).
+	const ctrlBtn =
+		'flex items-center justify-center rounded-lg border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-30 disabled:shadow-none';
+
+	function enterEditMode() {
+		draftColumns = [...columns]
+			.sort((a, b) => a.position - b.position)
+			.map((c) => ({ ...c, notes: [...c.notes] }));
+		addMenuOpen = false;
+		lastAddedId = null;
+		editMode = true;
+	}
+
+	function cancelEdit() {
+		// Throw the draft away, nothing was saved.
+		editMode = false;
+		draftColumns = [];
+		addMenuOpen = false;
+	}
+
+	async function saveEdit() {
+		saving = true;
+		const existingById = new Map(columns.map((c) => [c.id, c]));
+		const draftIds = new Set<string>();
+
+		try {
+			if (!projectStore.current?.id) throw new Error('Project not found');
+
+			for (const draft of draftColumns) {
+				draftIds.add(draft.id);
+				const existing = existingById.get(draft.id);
+
+				if (existing) {
+					// Existing column: only write if something actually changed
+					if (existing.name !== draft.name || existing.position !== draft.position) {
+						await columnRepository.update({
+							id: draft.id,
+							name: draft.name,
+							position: draft.position
+						});
+					}
+				} else {
+					const col = emptyColumn({
+						id: draft.id,
+						projectId: draft.projectId,
+						name: draft.name,
+						position: draft.position,
+						specialType: draft.specialType
+					});
+					await columnRepository.add(col);
+				}
+			}
+
+			// Anything real that is missing from the draft was deleted
+			const columnsToDelete = columns.filter((c) => !draftIds.has(c.id));
+			const inboxId = draftColumns.find((c) => c.specialType === 'inbox')!.id;
+
+			if (columnsToDelete.length && !inboxId) throw new Error('Inbox column not found');
+			for (const col of columnsToDelete) {
+				for (const note of col.notes) {
+					await moveNote(note.id, inboxId);
+				}
+				await columnRepository.deleteFullColumn(col.id);
+			}
+		} catch (error) {
+			notify({ type: 'error', message: `Failed to save changes: ${String(error)}` });
+			return;
+		} finally {
+			saving = false;
+		}
+
+		// Only after everything succeeds:
+		editMode = false;
+		draftColumns = [];
+		addMenuOpen = false;
+		scrollIdx = 0;
+	}
+
+	function reindexDraft() {
+		draftColumns.forEach((c, i) => (c.position = i));
+	}
+
+	function moveDraftColumn(index: number, dir: -1 | 1) {
+		const target = index + dir;
+		if (target < 0 || target >= draftColumns.length) return;
+		[draftColumns[index], draftColumns[target]] = [draftColumns[target], draftColumns[index]];
+		reindexDraft();
+	}
+
+	async function removeDraftColumn(id: string) {
+		const col = draftColumns.find((c) => c.id === id);
+		const inbox = draftColumns.find((c) => c.specialType === 'inbox');
+		if (!col || !inbox || col.specialType === 'inbox') return; // inbox can never be deleted
+
+		// Empty columns delete straight away. Columns with notes ask first.
+		const count = col.notes.length;
+		if (count > 0) {
+			const confirmed = await confirmMenu({
+				title: 'Delete Column?',
+				body: `The "${col.name}" column will be deleted and its ${count} ${count === 1 ? 'note' : 'notes'} will be moved to "${inbox.name}".`,
+				actionLabel: 'Delete',
+				cancelLabel: 'Cancel',
+				actionColor: 'danger'
+			});
+			if (!confirmed || !editMode) return;
+		}
+
+		inbox.notes = [...inbox.notes, ...col.notes.map((n) => ({ ...n, columnId: inbox.id }))];
+		draftColumns = draftColumns.filter((c) => c.id !== id);
+		reindexDraft();
+	}
+
+	function addDraftColumn(kind: 'note' | 'jar') {
+		if (draftColumns.length >= MAX_COLUMNS) return;
+		if (kind === 'jar' && draftHasJar) return; // only one jar allowed
+
+		const newColumn = {
+			id: nanoid(),
+			userId: null,
+			projectId: projectStore.current?.id,
+			name: kind === 'jar' ? 'Jar' : 'New Column',
+			filters: '[]',
+			sortKey: null,
+			specialType: kind === 'jar' ? 'jar' : null,
+			position: draftColumns.length,
+			notes: []
+		} as unknown as ColumnWithNotes;
+		draftColumns = [...draftColumns, newColumn];
+		lastAddedId = newColumn.id;
+		addMenuOpen = false;
+	}
+
+	function commitName(column: ColumnWithNotes) {
+		// An empty name is not allowed: fall back to the saved name.
+		if (column.name.trim()) {
+			column.name = column.name.trim();
+			return;
+		}
+		column.name = columns.find((c) => c.id === column.id)?.name ?? 'New Column';
+	}
+
+	// Focuses (and selects) the title input of a column that was just added.
+	function autofocusIf(node: HTMLInputElement, active: boolean) {
+		if (active) {
+			node.focus();
+			node.select();
+		}
+	}
+	// ===================== END EDIT MODE ==========================
 </script>
 
 {#snippet dropOverlay()}
@@ -306,7 +474,7 @@
 		class="{isWide
 			? 'relative m-2 flex max-h-full flex-col items-center'
 			: 'relative flex h-full min-h-0 w-full flex-col items-center'} {isWide
-			? getColumnClass(projectStore.current?.type, column.specialType)
+			? getColumnClass(column.specialType)
 			: ''}"
 	>
 		<div class="flex h-full w-full flex-col justify-between {isWide ? '' : 'gap-4'}">
@@ -377,8 +545,219 @@
 	/>
 {/if}
 
-{#if isWide.current}
+{#if isWide.current && editMode}
 	<div class="flex h-full w-full flex-row overflow-hidden text-text-main">
+		{#each draftColumns as column, i (column.id)}
+			{@const isInbox = column.specialType === 'inbox'}
+			{@const isJar = column.specialType === 'jar'}
+			<div
+				class="relative m-2 flex max-h-full min-w-0 flex-col items-center {getColumnClass(
+					column.specialType
+				)}"
+			>
+				<!-- Controls: reorder arrows on the left, delete (or lock) on the right -->
+				<div class="mb-2 flex w-full items-center justify-between">
+					<div class="flex gap-2">
+						<button
+							type="button"
+							class="{ctrlBtn} size-9"
+							disabled={i === 0}
+							aria-label="Move {column.name} left"
+							onclick={() => moveDraftColumn(i, -1)}
+						>
+							<svg
+								class="size-5"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg
+							>
+						</button>
+						<button
+							type="button"
+							class="{ctrlBtn} size-9"
+							disabled={i === draftColumns.length - 1}
+							aria-label="Move {column.name} right"
+							onclick={() => moveDraftColumn(i, 1)}
+						>
+							<svg
+								class="size-5"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg
+							>
+						</button>
+					</div>
+
+					{#if isInbox}
+						<span
+							class="flex size-9 items-center justify-center rounded-lg border-2 border-dashed border-black/40 text-black/50 dark:border-white/40 dark:text-white/60"
+							title="The inbox can't be deleted"
+						>
+							<svg
+								class="size-5"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-label="Inbox can't be deleted"
+								><rect x="5" y="11" width="14" height="10" rx="2" /><path
+									d="M8 11V7a4 4 0 0 1 8 0v4"
+								/></svg
+							>
+						</span>
+					{:else}
+						<button
+							type="button"
+							class="{ctrlBtn} size-9 hover:bg-red-100"
+							aria-label="Delete {column.name}"
+							onclick={() => removeDraftColumn(column.id)}
+						>
+							<svg
+								class="size-5"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg
+							>
+						</button>
+					{/if}
+				</div>
+
+				<!-- Rename -->
+				<input
+					type="text"
+					bind:value={column.name}
+					maxlength={MAX_COLUMN_NAME_LENGTH}
+					aria-label="Column name"
+					use:autofocusIf={column.id === lastAddedId}
+					onblur={() => commitName(column)}
+					onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+					class="w-full min-w-0 border-b-2 border-dashed border-black/50 bg-transparent text-center font-main font-bold outline-none focus:border-solid focus:border-black dark:border-white/50 dark:focus:border-white {editTitleSize}"
+				/>
+
+				<!-- Body: dashed outline, notes shown dimmed and not interactive -->
+				<div class="relative mt-2 min-h-0 w-full flex-1">
+					<div
+						class="h-full w-full overflow-hidden rounded-xl border-2 border-dashed border-black/40 bg-panel dark:border-white/40"
+					>
+						{#if isJar}
+							<div
+								inert
+								class="flex h-full w-full flex-col items-center justify-center gap-3 p-4 opacity-60"
+							>
+								<img src={frontJar} alt="" class="max-h-1/2 w-auto object-contain" />
+								<span class="font-main text-xl font-bold">
+									{column.notes.length}
+									{column.notes.length === 1 ? 'note' : 'notes'}
+								</span>
+							</div>
+						{:else}
+							<div
+								inert
+								class="pointer-events-none grid w-full grid-cols-[repeat(auto-fill,minmax(120px,1fr))] content-start items-start gap-4 p-4 opacity-40 grayscale"
+							>
+								{#each column.notes as note (note.id)}
+									<div class="p-2">
+										<StickyNote {note} />
+									</div>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				</div>
+			</div>
+		{/each}
+
+		<!-- Add column slot: hidden once the max is reached -->
+		{#if draftColumns.length < MAX_COLUMNS}
+			<div class="m-2 flex w-28 shrink-0 flex-col items-center justify-center gap-3">
+				<button
+					type="button"
+					class="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-black/50 text-black/60 transition-all hover:border-solid hover:bg-white dark:border-white/50 dark:text-white/70 dark:hover:text-black"
+					aria-label="Add column"
+					aria-expanded={addMenuOpen}
+					onclick={() => (draftHasJar ? addDraftColumn('note') : (addMenuOpen = !addMenuOpen))}
+				>
+					<svg
+						class="size-8"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg
+					>
+				</button>
+				{#if addMenuOpen}
+					<div class="flex w-full flex-col gap-2" transition:fly={{ y: -8, duration: 150 }}>
+						<button
+							type="button"
+							class="{ctrlBtn} w-full px-2 py-1.5 font-main text-lg font-bold hover:bg-amber-200"
+							onclick={() => addDraftColumn('note')}>Notes</button
+						>
+						<button
+							type="button"
+							class="{ctrlBtn} w-full px-2 py-1.5 font-main text-lg font-bold hover:bg-amber-200"
+							onclick={() => addDraftColumn('jar')}>Jar</button
+						>
+					</div>
+				{/if}
+			</div>
+		{/if}
+	</div>
+
+	<!-- Floating Cancel / Save bar (wrapper keeps the fly transform off the centering) -->
+	<div class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">
+		<div
+			transition:fly={{ y: 24, duration: 200 }}
+			class="pointer-events-auto flex items-center gap-3 rounded-2xl border-2 border-black bg-white p-2 text-black shadow-[3px_3px_0px_#000]"
+		>
+			<span class="px-2 font-main text-xl font-bold">Editing columns</span>
+			<button
+				type="button"
+				class="{ctrlBtn} px-4 py-1.5 font-main text-xl font-bold"
+				onclick={cancelEdit}>Cancel</button
+			>
+			<button
+				type="button"
+				class="rounded-lg border-2 border-black bg-amber-200 px-4 py-1.5 font-main text-xl font-bold shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
+				onclick={saveEdit}
+				disabled={saving}
+			>
+				{#if saving}Saving...{:else}
+					Save{/if}
+			</button>
+		</div>
+	</div>
+{:else if isWide.current}
+	<div class="flex h-full w-full flex-row overflow-hidden text-text-main">
+		<button
+			type="button"
+			class="fixed top-3 right-3 z-30 flex size-10 items-center justify-center rounded-full border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
+			aria-label="Edit columns"
+			onclick={enterEditMode}
+		>
+			<svg
+				class="size-5"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg
+			>
+		</button>
 		{#each columnItems as column (column.id)}
 			{#if column.specialType === 'jar'}
 				{@render jarColumn(column, true)}
@@ -386,11 +765,10 @@
 				<div
 					use:dndColumn={column.id}
 					class="relative m-2 flex max-h-full flex-col items-center {getColumnClass(
-						projectStore.current?.type,
 						column.specialType
 					)}"
 				>
-					<span class="mb-2 font-main text-7xl font-bold">{column.name}</span>
+					<span class="mb-2 font-main font-bold {titleSize}">{column.name}</span>
 					<div class="absolute top-22 right-4 z-10">
 						<SortFilter
 							activeSortKey={column.sortKey}
@@ -532,6 +910,213 @@
                             checked:after:content-['']"
 				/>
 			{/each}
+
+			<button
+				type="button"
+				class="ml-2 flex size-10 items-center justify-center rounded-full border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
+				aria-label="Manage columns"
+				onclick={enterEditMode}
+			>
+				<svg
+					class="size-5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg
+				>
+			</button>
 		</div>
 	</div>
+
+	<!-- ===== EDIT MODE (mobile): "Manage columns" bottom sheet, UI ONLY. =====
+	     Sits outside the swipe container so it never triggers the swipe handlers.
+	     The backdrop does not dismiss it: edits are only left with Cancel or Save. -->
+	{#if editMode}
+		<div
+			transition:fade={{ duration: 180 }}
+			class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
+			aria-hidden="true"
+		></div>
+
+		<div
+			transition:fly={{ y: 400, duration: 240 }}
+			role="dialog"
+			aria-label="Manage columns"
+			class="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-2xl border-2 border-b-0 border-black bg-panel px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-text-main shadow-[0px_-3px_0px_#000]"
+		>
+			<div class="mb-3 flex shrink-0 items-baseline justify-between">
+				<span class="font-main text-3xl font-bold">Manage columns</span>
+				<span class="font-main text-lg opacity-60">{draftColumns.length} of {MAX_COLUMNS}</span>
+			</div>
+
+			<div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2">
+				{#each draftColumns as column, i (column.id)}
+					{@const isInbox = column.specialType === 'inbox'}
+					{@const isJar = column.specialType === 'jar'}
+					<div
+						class="flex shrink-0 items-center gap-2 rounded-xl border-2 border-dashed border-black/40 p-2 dark:border-white/40"
+					>
+						<!-- Reorder: up / down -->
+						<div class="flex flex-col gap-1">
+							<button
+								type="button"
+								class="{ctrlBtn} h-9 w-10"
+								disabled={i === 0}
+								aria-label="Move {column.name} up"
+								onclick={() => moveDraftColumn(i, -1)}
+							>
+								<svg
+									class="size-5"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"><path d="M6 15l6-6 6 6" /></svg
+								>
+							</button>
+							<button
+								type="button"
+								class="{ctrlBtn} h-9 w-10"
+								disabled={i === draftColumns.length - 1}
+								aria-label="Move {column.name} down"
+								onclick={() => moveDraftColumn(i, 1)}
+							>
+								<svg
+									class="size-5"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg
+								>
+							</button>
+						</div>
+
+						<!-- Rename + note count -->
+						<div class="flex min-w-0 flex-1 flex-col">
+							<div class="flex items-center gap-2">
+								{#if isJar}
+									<img src={frontJar} alt="" class="h-7 w-auto shrink-0 object-contain" />
+								{/if}
+								<input
+									type="text"
+									bind:value={column.name}
+									maxlength={MAX_COLUMN_NAME_LENGTH}
+									aria-label="Column name"
+									use:autofocusIf={column.id === lastAddedId}
+									onblur={() => commitName(column)}
+									onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+									class="w-full min-w-0 border-b-2 border-dashed border-black/50 bg-transparent font-main text-2xl font-bold outline-none focus:border-solid focus:border-black dark:border-white/50 dark:focus:border-white"
+								/>
+							</div>
+							<span class="mt-1 font-main text-base opacity-60">
+								{column.notes.length}
+								{column.notes.length === 1 ? 'note' : 'notes'}
+							</span>
+						</div>
+
+						<!-- Delete (or lock for the inbox) -->
+						{#if isInbox}
+							<span
+								class="flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-black/40 text-black/50 dark:border-white/40 dark:text-white/60"
+								title="The inbox can't be deleted"
+							>
+								<svg
+									class="size-5"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-label="Inbox can't be deleted"
+									><rect x="5" y="11" width="14" height="10" rx="2" /><path
+										d="M8 11V7a4 4 0 0 1 8 0v4"
+									/></svg
+								>
+							</span>
+						{:else}
+							<button
+								type="button"
+								class="{ctrlBtn} size-10 shrink-0 hover:bg-red-100"
+								aria-label="Delete {column.name}"
+								onclick={() => removeDraftColumn(column.id)}
+							>
+								<svg
+									class="size-5"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg
+								>
+							</button>
+						{/if}
+					</div>
+				{/each}
+
+				<!-- Add column -->
+				{#if draftColumns.length < MAX_COLUMNS}
+					<button
+						type="button"
+						class="flex shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/50 py-3 font-main text-xl font-bold text-black/70 transition-all active:bg-white dark:border-white/50 dark:text-white/70 dark:active:text-black"
+						aria-expanded={addMenuOpen}
+						onclick={() => (draftHasJar ? addDraftColumn('note') : (addMenuOpen = !addMenuOpen))}
+					>
+						<svg
+							class="size-6"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.5"
+							stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg
+						>
+						Add column
+					</button>
+					{#if addMenuOpen}
+						<div class="grid shrink-0 grid-cols-2 gap-3" transition:fly={{ y: -8, duration: 150 }}>
+							<button
+								type="button"
+								class="{ctrlBtn} py-2 font-main text-xl font-bold active:bg-amber-200"
+								onclick={() => addDraftColumn('note')}>Notes</button
+							>
+							<button
+								type="button"
+								class="{ctrlBtn} py-2 font-main text-xl font-bold active:bg-amber-200"
+								onclick={() => addDraftColumn('jar')}>Jar</button
+							>
+						</div>
+					{/if}
+				{:else}
+					<span class="shrink-0 text-center font-main text-base opacity-60"
+						>Maximum of {MAX_COLUMNS} columns reached</span
+					>
+				{/if}
+			</div>
+
+			<!-- Cancel / Save -->
+			<div class="mt-3 grid shrink-0 grid-cols-2 gap-3">
+				<button
+					type="button"
+					class="{ctrlBtn} py-2 font-main text-xl font-bold"
+					onclick={cancelEdit}>Cancel</button
+				>
+				<button
+					type="button"
+					class="rounded-lg border-2 border-black bg-amber-200 py-2 font-main text-xl font-bold text-black shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
+					onclick={saveEdit}
+					disabled={saving}
+				>
+					{#if saving}Saving...{:else}Save{/if}
+				</button>
+			</div>
+		</div>
+	{/if}
 {/if}

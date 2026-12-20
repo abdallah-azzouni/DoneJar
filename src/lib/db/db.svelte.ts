@@ -64,6 +64,10 @@ const _create = async () => {
 				2: function (oldDocument) {
 					oldDocument.userId = null;
 					return oldDocument;
+				},
+				3: function (oldDocument) {
+					delete oldDocument.type;
+					return oldDocument;
 				}
 			}
 		},
@@ -82,9 +86,7 @@ const _create = async () => {
 			conflictHandler: customConflictHandler,
 			migrationStrategies: {
 				1: function (oldDocument) {
-					if (oldDocument.tags) {
-						delete oldDocument.tags;
-					}
+					delete oldDocument.tags;
 					return oldDocument;
 				},
 				2: function (oldDocument) {

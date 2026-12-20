@@ -4,6 +4,10 @@ export const MAX_PROJECT_NAME_LENGTH = 50;
 
 export const MAX_DESCRIPTION_LENGTH = 25000;
 
+// ── Column limits ──────────────────────────────────────────────────────────────
+export const MAX_COLUMNS = 5;
+export const MAX_COLUMN_NAME_LENGTH = 14;
+
 // ── Default values ─────────────────────────────────────────────────────────────
 export const DEFAULT_NOTE_COLOR = '#ffcb13';
 export const DEFAULT_PROJECT_COLOR = '#495057';

@@ -15,7 +15,7 @@ export const backupSchemaLiteral = {
 		id: { type: 'string', maxLength: 21 },
 		projects: { type: 'array', items: projectSchemaLiteral },
 		columns: { type: 'array', items: columnSchemaLiteral },
-		notes: { type: 'array', items: noteSchemaLiteral },
+		notes: { type: 'array', items: noteSchemaLiteral }
 	},
 	required: ['projects', 'columns', 'notes']
 } as const;

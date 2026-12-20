@@ -1,8 +1,7 @@
 import { nanoid } from 'nanoid';
 import type { ActionResult } from '$lib/types';
-import { createColumn } from '$lib/types';
+import { emptyColumn } from '$lib/types';
 import { failure, success } from '$lib/types';
-import { validateProjectCreation } from '$lib/validators/projectValidators';
 import { goto } from '$app/navigation';
 import { ROUTES } from '$lib/constants';
 import { resolve } from '$app/paths';
@@ -19,35 +18,18 @@ import type { ColumnDocType, ProjectDocType } from '$lib/db/schemas/index';
  */
 export async function createProject(
 	name: string,
-	type: 'default' | 'blank' | 'custom',
 	color: string,
-	maxCapacity: number,
-	customColumns?: ColumnDocType[]
+	maxCapacity: number
 ): Promise<ActionResult> {
-	const validationResult = validateProjectCreation(type, customColumns);
-	if (validationResult.type === 'error') return validationResult;
-
 	const projectId = nanoid();
 
 	let newColumns: ColumnDocType[] = [];
-	if (type === 'default') {
-		newColumns = [
-			createColumn({ id: nanoid(), projectId, name: 'TODO', position: 0, specialType: 'inbox' }),
-			createColumn({ id: nanoid(), projectId, name: 'DOING', position: 1 }),
-			createColumn({ id: nanoid(), projectId, name: 'DONE', position: 2, specialType: 'jar' })
-		];
-	} else if (type === 'blank') {
-		newColumns = [
-			createColumn({ id: nanoid(), projectId, name: '', position: 0, specialType: 'inbox' })
-		];
-	} else if (type === 'custom') {
-		newColumns = (customColumns || []).map((col, i) => ({
-			...col,
-			id: nanoid(),
-			projectId,
-			position: i
-		}));
-	}
+
+	newColumns = [
+		emptyColumn({ id: nanoid(), projectId, name: 'TODO', position: 0, specialType: 'inbox' }),
+		emptyColumn({ id: nanoid(), projectId, name: 'DOING', position: 1 }),
+		emptyColumn({ id: nanoid(), projectId, name: 'DONE', position: 2, specialType: 'jar' })
+	];
 
 	try {
 		// Create project with columns
@@ -55,7 +37,6 @@ export async function createProject(
 			id: projectId,
 			userId: null,
 			name,
-			type,
 			color,
 			maxCapacity,
 			createdAt: new Date().toISOString(),

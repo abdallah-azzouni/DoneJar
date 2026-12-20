@@ -4,14 +4,11 @@ import { noteRepository } from '$lib/db/dal';
 import { failure, success, type ActionResult } from '$lib/types';
 import type { NoteDocType } from '$lib/db/schemas/note';
 
-
 /**
  * Creates a new note in the inbox column of a project.
  * @param note the note payload (title, color, etc.)
  */
-export async function createNote(
-	note: NoteDocType
-): Promise<ActionResult> {
+export async function createNote(note: NoteDocType): Promise<ActionResult> {
 	try {
 		const noteId = nanoid();
 		const newNote: NoteDocType = {

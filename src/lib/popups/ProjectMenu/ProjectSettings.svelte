@@ -3,8 +3,7 @@
 	import { textColorFromHex } from '$lib/UiHelper';
 	import { Dialog } from 'bits-ui';
 	import { notify } from '$lib/stores/notificationStore';
-	import { failure, createColumn } from '$lib/types';
-	import { type ColumnDocType, type ProjectDocType } from '$lib/db/schemas';
+	import { type ProjectDocType } from '$lib/db/schemas';
 	import {
 		MAX_PROJECT_NAME_LENGTH,
 		DEFAULT_PROJECT_COLOR,
@@ -19,12 +18,6 @@
 	let isOpen = $derived(projectSettingStore.isOpen);
 
 	let newProject = $state({} as ProjectDocType);
-	let customColumns: ColumnDocType[] = $state([]);
-
-	let newColumnName = $state('');
-
-	let inboxIndex: number | null = $state(null);
-	let jarIndex: number | null = $state(null);
 
 	$effect(() => {
 		if (isOpen) {
@@ -34,25 +27,13 @@
 						id: '',
 						userId: null,
 						name: '',
-						type: 'default',
 						color: DEFAULT_PROJECT_COLOR,
 						maxCapacity: 100,
 						createdAt: '',
 						updatedAt: ''
 					};
-			customColumns = [];
-			inboxIndex = null;
-			jarIndex = null;
-			newColumnName = '';
 		}
 	});
-
-	function buildColumnsWithSpecialTypes(): ColumnDocType[] {
-		return customColumns.map((col, i): ColumnDocType => ({
-			...col,
-			specialType: i === inboxIndex ? 'inbox' : i === jarIndex ? 'jar' : null
-		}));
-	}
 
 	async function handleSubmit(e: Event) {
 		e.preventDefault();
@@ -61,27 +42,9 @@
 		newProject.maxCapacity = Number(newProject.maxCapacity);
 
 		if (newProject.id === '') {
-			if (newProject.type === 'custom') {
-				const columns = buildColumnsWithSpecialTypes();
-				const result = await createProject(
-					newProject.name,
-					newProject.type,
-					newProject.color,
-					newProject.maxCapacity,
-					columns
-				);
-				notify(result);
-				pass &&= result.type === 'success';
-			} else {
-				const result = await createProject(
-					newProject.name,
-					newProject.type,
-					newProject.color,
-					newProject.maxCapacity
-				);
-				notify(result);
-				pass &&= result.type === 'success';
-			}
+			const result = await createProject(newProject.name, newProject.color, newProject.maxCapacity);
+			notify(result);
+			pass &&= result.type === 'success';
 		} else {
 			const result = await editProject(newProject);
 			notify(result);
@@ -90,55 +53,6 @@
 
 		if (pass) {
 			closeProjectSetting();
-		}
-	}
-
-	function addColumn() {
-		const trimmed = newColumnName.trim();
-		if (!trimmed) {
-			notify(failure('Column name cannot be empty'));
-			return;
-		}
-		if (customColumns.map((c) => c.name.toLowerCase()).includes(trimmed.toLowerCase())) {
-			notify(failure('Column name must be unique'));
-			return;
-		}
-
-		if (customColumns.length >= 5) {
-			notify(failure('Maximum of 5 columns allowed'));
-			return;
-		}
-		customColumns = [
-			...customColumns,
-			createColumn({
-				id: '',
-				projectId: '',
-				name: trimmed,
-				position: customColumns.length
-			})
-		];
-		newColumnName = '';
-	}
-
-	function removeColumn(index: number) {
-		customColumns = customColumns.filter((_, i) => i !== index);
-		if (inboxIndex !== null) {
-			if (inboxIndex === index) inboxIndex = null;
-			else if (inboxIndex > index) inboxIndex--;
-		}
-		if (jarIndex !== null) {
-			if (jarIndex === index) jarIndex = null;
-			else if (jarIndex > index) jarIndex--;
-		}
-	}
-
-	function toggleRadio(type: 'inbox' | 'jar', index: number) {
-		if (type === 'inbox') {
-			inboxIndex = inboxIndex === index ? null : index;
-			if (inboxIndex === jarIndex) jarIndex = null;
-		} else {
-			jarIndex = jarIndex === index ? null : index;
-			if (jarIndex === inboxIndex) inboxIndex = null;
 		}
 	}
 </script>
@@ -233,104 +147,6 @@
 								max="500"
 							/>
 						</div>
-
-						<!-- Project Type (Only on Create) -->
-						<!-- {#if newProject.id === ''}
-							<div>
-								<span class="mb-2 block font-main text-xl font-bold">Type</span>
-								<select
-									bind:value={newProject.type}
-									class="w-full cursor-pointer rounded-xl border-2 border-black bg-panel px-4 py-3 font-bold shadow-[2px_2px_0px_rgba(0,0,0,1)] focus:outline-none"
-								>
-									<option value="default">Default (TODO, DOING, DONE)</option>
-									<option value="blank">Blank (no default columns)</option>
-									<option value="custom">Custom (specify column names)</option>
-								</select>
-							</div>
-						{/if} -->
-
-						<!-- Custom Columns Section -->
-						<!-- {#if newProject.type === 'custom' && newProject.id === ''}
-							<div
-								class="mt-4 rounded-xl border-2 border-black bg-panel p-4 shadow-[2px_2px_0px_rgba(0,0,0,1)]"
-							>
-								{#if customColumns.length > 0}
-									<div class="mb-4 overflow-hidden">
-										<table class="w-full border-collapse text-left">
-											<thead>
-												<tr class="border-b-2 border-black/20">
-													<th class="py-2 font-main text-lg">Name</th>
-													<th class="py-2 text-center font-main text-lg">Inbox</th>
-													<th class="py-2 text-center font-main text-lg">Jar</th>
-													<th class="w-10"></th>
-												</tr>
-											</thead>
-											<tbody>
-												{#each customColumns as row, i (i)}
-													<tr class="border-b border-black/10 last:border-b-0">
-														<td class="py-2 font-bold">{row.name}</td>
-														<td class="py-2 text-center">
-															<input
-																type="radio"
-																name="inbox"
-																checked={inboxIndex === i}
-																onclick={() => toggleRadio('inbox', i)}
-																class="size-5 cursor-pointer accent-blue-500"
-															/>
-														</td>
-														<td class="py-2 text-center">
-															<input
-																type="radio"
-																name="jar"
-																checked={jarIndex === i}
-																onclick={() => toggleRadio('jar', i)}
-																class="size-5 cursor-pointer accent-amber-500"
-															/>
-														</td>
-														<td class="py-2 text-center">
-															<button
-																type="button"
-																onclick={() => removeColumn(i)}
-																class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-red-400 font-bold text-white shadow-[1px_1px_0px_rgba(0,0,0,1)] transition-transform hover:scale-110"
-																aria-label={`Remove column ${row.name}`}
-															>
-																✕
-															</button>
-														</td>
-													</tr>
-												{/each}
-											</tbody>
-										</table>
-									</div>
-								{:else}
-									<p class="mb-4 text-center font-main text-lg text-gray-500">
-										No columns yet. Add one below.
-									</p>
-								{/if}
-
-								<div class="flex items-center gap-3">
-									<input
-										type="text"
-										bind:value={newColumnName}
-										placeholder="Column Name..."
-										class="flex-1 rounded-lg border-2 border-black px-3 py-2 font-bold focus:ring-2 focus:ring-amber-200 focus:outline-none"
-										onkeydown={(e) => {
-											if (e.key === 'Enter') {
-												e.preventDefault();
-												addColumn();
-											}
-										}}
-									/>
-									<button
-										type="button"
-										onclick={addColumn}
-										class="rounded-lg border-2 border-black bg-amber-300 px-4 py-2 font-bold shadow-[2px_2px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5"
-									>
-										+ Add
-									</button>
-								</div>
-							</div>
-						{/if} -->
 					</div>
 				</div>
 				<!-- Action Buttons -->

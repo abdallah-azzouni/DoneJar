@@ -4,9 +4,6 @@ export const MAX_PROJECT_NAME_LENGTH = 50;
 
 export const MAX_DESCRIPTION_LENGTH = 25000;
 
-// ── Free limits ────────────────────────────────────────────────────────────────
-export const FREE_MAX_PROJECTS = 3;
-
 // ── Default values ─────────────────────────────────────────────────────────────
 export const DEFAULT_NOTE_COLOR = '#ffcb13';
 export const DEFAULT_PROJECT_COLOR = '#495057';

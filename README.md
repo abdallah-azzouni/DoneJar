@@ -66,7 +66,7 @@ src/
 │   ├── db/               # RxDB setup, schema, repositories (DAL)
 │   ├── popups/           # Dialogs, date pickers, side menus, delete confirmations
 │   ├── sb/               # Supabase client, auth integration, and replication state
-│   ├── stores/           # Svelte 5 state stores (appState, projects, user sessions, subscription)
+│   ├── stores/           # Svelte 5 state stores (appState, projects, user sessions)
 │   ├── validators/
 │   ├── assets/           # Images, icons, landing page assets
 │   ├── constants.ts      # App-wide limits, defaults, regex, and routes
@@ -132,12 +132,10 @@ The app gains a persistent identity and works seamlessly across devices.
 
 The social and platform layer.
 
-- **Pricing** — Free/Pro tier limits
-- **Mobile layout** — optimized kanban experience on small screens
+- **Mobile layout** — optimized kanban experience on small screens ✅
 - **Mobile & desktop apps** — Tauri packaging for native distribution
-- **Jar browsing** — view and retrieve notes from inside the physics jar
+- **Jar browsing** — view and retrieve notes from inside the physics jar ✅
 - **Column editing** — rename, reorder, add/remove columns
-- **Arabic language support**
 - **Accessibility** — keyboard navigation, ARIA roles, focus management
 
 ---

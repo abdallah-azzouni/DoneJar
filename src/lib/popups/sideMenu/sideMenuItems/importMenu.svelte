@@ -5,10 +5,6 @@
 	import { notify } from '$lib/stores/notificationStore';
 	import { failure } from '$lib/types';
 	import type { BackupDocType } from '$lib/db/schemas';
-	import { subscriptionStore } from '$lib/stores/subscription.svelte';
-	import { projectStore } from '$lib/stores/projects.svelte';
-	import { SvelteSet } from 'svelte/reactivity';
-	import { FREE_MAX_PROJECTS } from '$lib/constants';
 
 	let dragOver = $state(false);
 	let selectedFile = $state<File | null>(null);
@@ -43,17 +39,7 @@
 		selectedProjectIds = new Set();
 	});
 
-	const isPro = $derived(subscriptionStore.isPro);
-	const currentProjectCount = $derived(projectStore.projects.length);
-	const availableSlots = $derived(Math.max(0, FREE_MAX_PROJECTS - currentProjectCount));
-	const backupProjectCount = $derived(parsedBackup?.projects.length ?? 0);
-
-	const isBlocked = $derived(!isPro && backupProjectCount > 0 && availableSlots === 0);
-	const needsPicker = $derived(!isPro && !isBlocked && backupProjectCount > availableSlots);
-
-	const canImport = $derived(
-		!!parsedBackup && !isBlocked && (!needsPicker || selectedProjectIds.size > 0)
-	);
+	const canImport = $derived(!!parsedBackup);
 
 	function removeFile() {
 		selectedFile = null;
@@ -61,46 +47,11 @@
 		selectedProjectIds = new Set();
 	}
 
-	function toggleProject(id: string) {
-		const next = new SvelteSet(selectedProjectIds);
-		if (next.has(id)) {
-			next.delete(id);
-		} else {
-			if (next.size >= availableSlots) return;
-			next.add(id);
-		}
-		selectedProjectIds = next;
-	}
-	function filterBackup(
-		backup: BackupDocType,
-		{ projectIds }: { projectIds: Set<string> }
-	): BackupDocType {
-		const projects = backup.projects.filter((p) => projectIds.has(p.id));
-		const columns = backup.columns.filter((c) => projectIds.has(c.projectId));
-		const columnIds = new Set(columns.map((c) => c.id));
-
-		const notes = backup.notes.filter((n) => columnIds.has(n.columnId));
-
-		return { ...backup, projects, columns, notes };
-	}
-
 	async function handleImport() {
 		if (!parsedBackup || !canImport) return;
 
-		let toImport = parsedBackup;
-
-		if (!isPro) {
-			const projectIds = needsPicker
-				? selectedProjectIds
-				: new Set(parsedBackup.projects.map((p) => p.id));
-
-			toImport = filterBackup(parsedBackup, {
-				projectIds
-			});
-		}
-
 		importing = true;
-		const result = await importBackup(toImport);
+		const result = await importBackup(parsedBackup);
 		importing = false;
 
 		if (result.type === 'error') {
@@ -160,51 +111,6 @@
 					<span class="font-patrick-hand text-lg">📄 {selectedFile.name}</span>
 					<button class="text-gray-400 hover:text-red-400" onclick={removeFile}>✕</button>
 				</div>
-			{/if}
-
-			{#if parsedBackup}
-				{#if isBlocked}
-					<!-- Blocked: no room for any projects -->
-					<div class="doodle-border mt-4 rounded-lg bg-red-50 p-4">
-						<p class="font-patrick-hand text-lg text-red-600">
-							You already have {FREE_MAX_PROJECTS} projects (Free plan max), so this backup can't be imported.
-							Delete a project, or upgrade to Pro to bring in {backupProjectCount === 1
-								? 'this project'
-								: `all ${backupProjectCount} projects`}.
-						</p>
-					</div>
-				{:else if needsPicker}
-					<!-- Picker: choose which projects fit in remaining slots -->
-					<div class="mt-4">
-						<p class="mb-2 font-patrick-hand text-lg text-gray-600">
-							You have {availableSlots} project slot{availableSlots === 1 ? '' : 's'} left. Choose up
-							to {availableSlots} to import ({selectedProjectIds.size}/{availableSlots} selected).
-						</p>
-						<div class="doodle-border flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg p-2">
-							{#each parsedBackup.projects as project (project.id)}
-								{@const checked = selectedProjectIds.has(project.id)}
-								{@const disabled = !checked && selectedProjectIds.size >= availableSlots}
-								<label
-									class="flex items-center gap-2 rounded-md px-2 py-1.5 font-patrick-hand text-lg {disabled
-										? 'opacity-40'
-										: 'cursor-pointer hover:bg-gray-50 hover:text-neutral-900'}"
-								>
-									<input
-										type="checkbox"
-										{checked}
-										{disabled}
-										onchange={() => toggleProject(project.id)}
-									/>
-									<span
-										class="inline-block h-3 w-3 rounded-full"
-										style="background-color: {project.color}"
-									></span>
-									{project.name}
-								</label>
-							{/each}
-						</div>
-					</div>
-				{/if}
 			{/if}
 
 			<!-- Actions -->

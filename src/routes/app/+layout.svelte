@@ -17,7 +17,6 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import { subscriptionStore } from '$lib/stores/subscription.svelte';
 
 	let { children } = $props();
 
@@ -76,7 +75,7 @@
 <ProjectSettings />
 <ConfirmationMenu />
 
-{#if !appStore.isLoaded || !projectStore.isReady || (!subscriptionStore.isReady && getAppState() !== UserState.GUEST_LOCAL)}
+{#if !appStore.isLoaded || !projectStore.isReady}
 	<Loading />
 {:else}
 	<div class="flex h-screen flex-col overflow-hidden bg-page">

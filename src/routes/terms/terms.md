@@ -84,45 +84,15 @@ We reserve the right to suspend or terminate accounts that violate these rules.
 
 ---
 
-## 7. Paid plans and subscriptions
-
-DoneJar currently offers a free tier. Paid plans are planned for a future release. This section describes how subscriptions will work when they become available.
-
-### 7.1 Billing
-
-Paid subscriptions will be processed through **Paddle** (paddle.com), our payment provider. Paddle acts as the Merchant of Record, meaning Paddle handles billing, tax collection, and payment processing on our behalf. When you subscribe, you enter into a payment agreement with Paddle subject to their terms (paddle.com/legal).
-
-### 7.2 Subscription period and renewal
-
-Subscriptions will be billed on a recurring basis (monthly or annually, depending on the plan you choose) and will automatically renew unless cancelled before the renewal date.
-
-### 7.3 Cancellation
-
-You may cancel your subscription at any time from within the app or by contacting us. Cancellation takes effect at the end of the current billing period. We do not offer partial refunds for unused time within a billing period, except where required by law.
-
-### 7.4 Refunds
-
-Refund requests are handled case by case. If you believe you were charged in error, contact us within 14 days of the charge and we will review it.
-
-### 7.5 Price changes
-
-We may change subscription prices with reasonable notice. Existing subscribers will be notified before any price change takes effect.
-
-### 7.6 Free tier limits
-
-The free tier is provided as-is and may have feature or storage limits. We reserve the right to adjust free tier limits with reasonable notice.
-
----
-
-## 8. Data and privacy
+## 7. Data and privacy
 
 Our [Privacy Policy](https://donejar.app/privacy) is part of these Terms and explains how we collect, use, and protect your data. By using DoneJar, you agree to the practices described there.
 
-### 8.1 Data retention and deletion
+### 7.1 Data retention and deletion
 
 You can delete your account and all associated data at any time from within the app (Settings → Account → Delete Account). Deletion is permanent and cannot be undone.
 
-### 8.2 Data loss
+### 7.2 Data loss
 
 DoneJar is a local-first application — your data is stored on your device and synced to our servers. While we take reasonable steps to maintain data integrity and keep backups, we cannot guarantee against data loss in all circumstances. We strongly encourage you to keep local copies of important information.
 
@@ -130,7 +100,7 @@ We will make reasonable efforts to investigate and remediate any data loss cause
 
 ---
 
-## 9. Limitation of liability
+## 8. Limitation of liability
 
 We want to be honest with you: DoneJar is built and maintained by a single developer. We genuinely care about the reliability of the product, but things can go wrong.
 
@@ -144,7 +114,7 @@ Nothing in these Terms limits liability that cannot be excluded under applicable
 
 ---
 
-## 10. Disclaimer of warranties
+## 9. Disclaimer of warranties
 
 DoneJar is provided "as is" and "as available." We make no warranties, express or implied, that the service will be uninterrupted, error-free, or meet your specific requirements.
 
@@ -152,7 +122,7 @@ This does not affect statutory rights you may have as a consumer under the law o
 
 ---
 
-## 11. Intellectual property
+## 10. Intellectual property
 
 DoneJar, its name, logo, and the application itself are the intellectual property of Abdallah Azzouni. These Terms do not grant you any rights to use our trademarks or branding.
 
@@ -160,13 +130,13 @@ You retain all rights to your own content as described in Section 5.
 
 ---
 
-## 12. Termination
+## 11. Termination
 
-### 12.1 By you
+### 11.1 By you
 
 You may stop using DoneJar at any time and delete your account through the app.
 
-### 12.2 By us
+### 11.2 By us
 
 We may suspend or terminate your access if you breach these Terms, engage in conduct that harms other users or the service, or if we decide to discontinue the service.
 
@@ -174,19 +144,19 @@ If we discontinue the service entirely, we will provide reasonable notice and a 
 
 ---
 
-## 13. Changes to these Terms
+## 12. Changes to these Terms
 
 We may update these Terms from time to time. When we do, we will update the "Last updated" date at the top. For significant changes, we will notify you via the app or by email. Continued use of DoneJar after updated Terms are posted constitutes your acceptance.
 
 ---
 
-## 14. Governing law
+## 13. Governing law
 
 These Terms are governed by the laws of **Qatar**. Any disputes will be subject to the exclusive jurisdiction of the courts of Qatar, unless applicable consumer protection law in your country requires otherwise.
 
 ---
 
-## 15. Contact
+## 14. Contact
 
 For any questions about these Terms, reach us at:
 

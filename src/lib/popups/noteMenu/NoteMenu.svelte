@@ -16,7 +16,6 @@
 	import { onMount } from 'svelte';
 	import { textColorFromHex } from '$lib/UiHelper';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { subscriptionStore } from '$lib/stores/subscription.svelte';
 
 	// ─── Working Note State ───────────────────────────
 	let workingNote = $state(

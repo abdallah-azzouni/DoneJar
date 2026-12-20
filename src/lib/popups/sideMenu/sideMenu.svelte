@@ -2,8 +2,8 @@
 	import { sideMenuStore, sideMenuRows } from '$lib/stores/dialog';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
 	import { getAppState, UserState } from '$lib/stores/appState.svelte';
+	import { onlineState } from '$lib/stores/onlineState.svelte';
 	import { sessionStore } from '$lib/stores/currentUser.svelte';
 	import { type Profile } from '$lib/types';
 	import { supabase } from '$lib/sb/sb';
@@ -20,7 +20,9 @@
 
 	const profileId = 4;
 
-	const disabledIds = $derived(getAppState() !== UserState.LOGGED_IN ? [3] : []);
+	const disabledIds = $derived(
+		getAppState() !== UserState.LOGGED_IN || !onlineState.value ? [3] : []
+	);
 	$effect(() => {
 		sideMenuRows.map((row) => {
 			row.items.map((item) => {
@@ -40,7 +42,7 @@
 	});
 
 	async function fetchProfileData() {
-		if (getAppState() === UserState.LOGGED_IN) {
+		if (getAppState() === UserState.LOGGED_IN && onlineState.value) {
 			const { data, error } = await supabase
 				.from('profiles')
 				.select('id, display_name, email, created_at')
@@ -55,9 +57,9 @@
 		}
 	}
 
-	onMount(async () => {
-		if (getAppState() === UserState.LOGGED_IN) {
-			await fetchProfileData();
+	$effect(() => {
+		if (getAppState() === UserState.LOGGED_IN && onlineState.value) {
+			fetchProfileData();
 		}
 	});
 </script>
@@ -90,7 +92,7 @@
 	{/each}
 	<hr class="my-4 mt-auto border-2 border-dashed border-gray-300" />
 
-	{#if getAppState() === UserState.LOGGED_IN}
+	{#if getAppState() === UserState.LOGGED_IN && onlineState.value}
 		<button
 			class="doodle-border mb-4 flex w-full shrink-0 items-center gap-4 rounded-lg bg-panel p-1.5 text-left font-patrick-hand text-xl"
 			onclick={() => {

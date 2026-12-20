@@ -16,6 +16,7 @@ export type UserSession = {
 
 let sessions = $state<UserSession[]>([]);
 let isReady = $state<boolean>(false);
+let isFailed = $state<boolean>(false);
 let error = $state<string | null>(null);
 
 let channel: RealtimeChannel | null = null;
@@ -41,6 +42,9 @@ async function initialize(userId: string) {
 		if (fetchError) {
 			error = fetchError.message;
 			isReady = false;
+			isFailed = true;
+			notify(failure('Having trouble loading? Try refreshing the page.'), Infinity);
+			currentUserId = null;
 			return;
 		}
 
@@ -68,10 +72,16 @@ async function initialize(userId: string) {
 				}
 			)
 			.subscribe();
+
+		isReady = true;
+		isFailed = false;
 	} catch (err) {
 		console.error('Error initializing user sessions store:', err);
-	} finally {
-		isReady = true;
+		isReady = false;
+		isFailed = true;
+		notify(failure('Having trouble loading? Try refreshing the page.'), Infinity);
+		currentUserId = null;
+		return;
 	}
 }
 
@@ -98,6 +108,7 @@ function reset() {
 	currentUserId = null;
 	error = null;
 	isReady = false;
+	isFailed = false;
 }
 
 export const userSessionsStore = {
@@ -106,6 +117,9 @@ export const userSessionsStore = {
 	},
 	get isReady() {
 		return isReady;
+	},
+	get isFailed() {
+		return isFailed;
 	},
 	get error() {
 		return error;

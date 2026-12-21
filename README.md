@@ -135,7 +135,7 @@ The social and platform layer.
 - **Mobile layout** — optimized kanban experience on small screens ✅
 - **Mobile & desktop apps** — Tauri packaging for native distribution
 - **Jar browsing** — view and retrieve notes from inside the physics jar ✅
-- **Column editing** — rename, reorder, add/remove columns
+- **Column editing** — rename, reorder, add/remove columns ✅
 - **Accessibility** — keyboard navigation, ARIA roles, focus management
 
 ---

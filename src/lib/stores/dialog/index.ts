@@ -50,6 +50,8 @@ export const openProjectSetting = (project: ProjectDocType | null = null) =>
 	projectSettingStore.open(project);
 export const closeProjectSetting = () => projectSettingStore.close();
 
+export const editModeStore = createDialogStore<string | null>(false, null);
+
 export const noteMenu = createDialogStore<{ note: NoteDocType | null; readOnly: boolean } | null>(
 	false,
 	null

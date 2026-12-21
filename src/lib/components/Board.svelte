@@ -13,7 +13,7 @@
 	import { projectStore } from '$lib/stores/projects.svelte';
 	import { columnRepository } from '$lib/db/dal';
 	import { searchQuery } from '$lib/stores/search';
-	import { openNoteMenu, noteMenu, confirmMenu } from '$lib/stores/dialog';
+	import { openNoteMenu, noteMenu, confirmMenu, editModeStore } from '$lib/stores/dialog';
 
 	// actions
 	import { moveNote } from '$lib/actions';
@@ -28,6 +28,7 @@
 	import { fade, fly } from 'svelte/transition';
 	import { getSortComparator } from '$lib/sort';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { untrack } from 'svelte';
 	import { MAX_COLUMNS, MAX_COLUMN_NAME_LENGTH } from '$lib/constants';
 	import { nanoid } from 'nanoid';
 
@@ -278,6 +279,13 @@
 	let lastAddedId = $state<string | null>(null);
 	const draftHasJar = $derived(draftColumns.some((c) => c.specialType === 'jar'));
 
+	$effect(() => {
+		const target = editModeStore.data;
+		if (!target || editMode) return;
+		const ready = columns.length > 0 && columns.every((c) => c.projectId === target);
+		if (ready) untrack(() => enterEditMode());
+	});
+
 	// Title size steps down as columns are added. With 3 columns or fewer it stays
 	// the original text-7xl, so the existing look does not change.
 	const titleSize = $derived.by(() => {
@@ -312,6 +320,8 @@
 		editMode = false;
 		draftColumns = [];
 		addMenuOpen = false;
+		editModeStore.data = null;
+		editModeStore.close();
 	}
 
 	async function saveEdit() {
@@ -365,11 +375,12 @@
 			saving = false;
 		}
 
-		// Only after everything succeeds:
 		editMode = false;
 		draftColumns = [];
 		addMenuOpen = false;
 		scrollIdx = 0;
+		editModeStore.data = null;
+		editModeStore.close();
 	}
 
 	function reindexDraft() {
@@ -741,23 +752,6 @@
 	</div>
 {:else if isWide.current}
 	<div class="flex h-full w-full flex-row overflow-hidden text-text-main">
-		<button
-			type="button"
-			class="fixed top-3 right-3 z-30 flex size-10 items-center justify-center rounded-full border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
-			aria-label="Edit columns"
-			onclick={enterEditMode}
-		>
-			<svg
-				class="size-5"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2.2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg
-			>
-		</button>
 		{#each columnItems as column (column.id)}
 			{#if column.specialType === 'jar'}
 				{@render jarColumn(column, true)}
@@ -910,24 +904,6 @@
                             checked:after:content-['']"
 				/>
 			{/each}
-
-			<button
-				type="button"
-				class="ml-2 flex size-10 items-center justify-center rounded-full border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
-				aria-label="Manage columns"
-				onclick={enterEditMode}
-			>
-				<svg
-					class="size-5"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg
-				>
-			</button>
 		</div>
 	</div>
 

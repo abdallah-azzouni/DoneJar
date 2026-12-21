@@ -6,7 +6,8 @@
 		confirmMenu,
 		projectMenuStore,
 		closeProjectMenu,
-		openProjectSetting
+		openProjectSetting,
+		editModeStore
 	} from '$lib/stores/dialog';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -67,6 +68,20 @@
 							}}
 						>
 							Edit Project
+						</DropdownMenu.Item>
+
+						<DropdownMenu.Item
+							class="w-full cursor-pointer border-b-2 border-black/5 px-4 py-3 text-left font-bold transition-colors outline-none data-highlighted:bg-gray-200"
+							onSelect={() => {
+								closeProjectMenu();
+								if (data?.project?.id !== projectStore.current?.id) {
+									goto(resolve(ROUTES.PROJECT(data!.project!.id)));
+								}
+
+								editModeStore.open(data!.project!.id);
+							}}
+						>
+							Edit Columns
 						</DropdownMenu.Item>
 
 						<DropdownMenu.Item

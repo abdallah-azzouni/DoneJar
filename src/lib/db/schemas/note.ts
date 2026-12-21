@@ -10,7 +10,7 @@ import { HEX_COLOR_REGEX } from '$lib/constants';
 export const noteSchemaLiteral = {
 	title: 'note schema',
 	description: 'describes a note in DoneJar',
-	version: 3,
+	version: 4,
 	keyCompression: true,
 	primaryKey: 'id',
 	type: 'object',
@@ -18,6 +18,7 @@ export const noteSchemaLiteral = {
 		id: { type: 'string', maxLength: 21 },
 		userId: { type: ['string', 'null'] },
 		columnId: { type: 'string', maxLength: 21 },
+		projectId: { type: 'string', maxLength: 21 },
 		title: { type: 'string', maxLength: MAX_NOTE_TITLE_LENGTH },
 		description: { type: ['string', 'null'] },
 		description_updatedAt: { type: ['string', 'null'], format: 'date-time' },
@@ -32,6 +33,7 @@ export const noteSchemaLiteral = {
 	required: [
 		'id',
 		'userId',
+		'projectId',
 		'columnId',
 		'title',
 		'description',
@@ -44,7 +46,7 @@ export const noteSchemaLiteral = {
 		'createdAt',
 		'updatedAt'
 	],
-	indexes: ['columnId']
+	indexes: ['columnId', 'projectId']
 } as const;
 
 const _noteSchemaTyped = toTypedRxJsonSchema(noteSchemaLiteral);

@@ -36,6 +36,7 @@
 
 	// ─── Handlers ────────────────────────────────────
 	async function handleSubmit() {
+		workingNote.projectId = noteProjectId;
 		let col = workingNote.columnId ? await columnRepository.get(workingNote.columnId) : undefined;
 		if (workingNote.columnId === '' || col?.projectId !== noteProjectId) {
 			col = await columnRepository.findInboxColumn(noteProjectId);
@@ -85,13 +86,6 @@
 
 		noteProjectId = projectStore.current?.id || '';
 	});
-
-	function formatSize(bytes: number): string {
-		if (bytes === 0) return '0 MB';
-		const mb = bytes / (1024 * 1024);
-		// Use .toFixed(1) for "1.5 MB" or .toFixed(2) for "1.45 MB"
-		return mb < 0.1 ? '< 0.1 MB' : `${mb.toFixed(1)} MB`;
-	}
 
 	async function handleDeleteNote() {
 		if (workingNote.id === '') {

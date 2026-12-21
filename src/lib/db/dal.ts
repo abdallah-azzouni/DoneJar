@@ -10,6 +10,7 @@ import { DB_NAME } from '$lib/constants';
 
 import type { ProjectDocType, ColumnDocType, NoteDocType, BackupDocType } from '$lib/db/schemas';
 import { nanoid } from 'nanoid';
+import type { ColumnWithNotes } from '$lib/types';
 
 export async function clearDatabase() {
 	await closeDb();
@@ -192,21 +193,28 @@ export const columnService = {
 	observeColumnsByProjectIdWithNotes: (projectId: string) =>
 		from(db()).pipe(
 			switchMap((database) =>
-				database.columns.find({ selector: { projectId }, sort: [{ position: 'asc' }] }).$.pipe(
-					switchMap((cols) => {
-						if (cols.length === 0) return of([]);
-						return combineLatest(
-							cols.map((col) =>
-								database.notes
-									.find({ selector: { columnId: col.id } })
-									.$.pipe(
-										map((notes) => ({ ...col.toJSON(), notes: notes.map((n) => n.toJSON()) }))
-									)
-							)
-						);
-					})
-				)
-			)
+				combineLatest([
+					database.columns.find({ selector: { projectId }, sort: [{ position: 'asc' }] }).$,
+					database.notes.find({ selector: { projectId } }).$
+				])
+			),
+			map(([cols, noteDocs]): ColumnWithNotes[] => {
+				const inboxId = cols.find((c) => c.specialType === 'inbox')?.id;
+				const liveIds = new Set(cols.map((c) => c.id));
+				const byColumn = new Map<string, NoteDocType[]>();
+
+				for (const doc of noteDocs) {
+					const note = doc.toJSON();
+					// A note whose column no longer exists belongs to the project's inbox
+					const columnId = liveIds.has(note.columnId) ? note.columnId : inboxId;
+					if (!columnId) continue; // no inbox, so there's nowhere to show it
+					const list = byColumn.get(columnId) ?? [];
+					list.push(columnId === note.columnId ? note : { ...note, columnId });
+					byColumn.set(columnId, list);
+				}
+
+				return cols.map((col) => ({ ...col.toJSON(), notes: byColumn.get(col.id) ?? [] }));
+			})
 		)
 };
 

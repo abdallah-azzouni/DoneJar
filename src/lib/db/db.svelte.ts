@@ -98,6 +98,13 @@ const _create = async () => {
 						oldDocument.description_updatedAt ?? new Date().toISOString();
 					oldDocument.userId = null;
 					return oldDocument;
+				},
+				4: async function (oldDoc) {
+					const column = oldDoc.columnId
+						? await database.columns.findOne(oldDoc.columnId).exec()
+						: null;
+					oldDoc.projectId = column?.projectId ?? '';
+					return oldDoc;
 				}
 			}
 		}

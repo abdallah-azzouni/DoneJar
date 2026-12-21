@@ -14,6 +14,7 @@ export async function createNote(note: NoteDocType): Promise<ActionResult> {
 		const newNote: NoteDocType = {
 			id: noteId,
 			userId: null,
+			projectId: note.projectId,
 			columnId: note.columnId,
 			title: note.title,
 			description: note.description,
@@ -43,6 +44,7 @@ export async function editNote(note: NoteDocType): Promise<ActionResult> {
 	try {
 		await noteRepository.update({
 			id: note.id,
+			projectId: note.projectId,
 			columnId: note.columnId,
 			title: note.title,
 			description: note.description,

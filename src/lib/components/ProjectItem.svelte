@@ -1,7 +1,11 @@
 <script lang="ts">
 	import kebabMenu from '$lib/assets/elements/kebabMenu.svg';
 	import grayBG from '$lib/assets/elements/grayBG.svg';
-	import { openProjectMenu, projectMenuStore } from '$lib/stores/dialog';
+	import {
+		closeProjectSidebarOnMobile,
+		openProjectMenu,
+		projectMenuStore
+	} from '$lib/stores/dialog';
 	import { textColorFromHex } from '$lib/UiHelper';
 	import type { ProjectDocType } from '$lib/db/schemas';
 	import { projectStore } from '$lib/stores/projects.svelte';
@@ -25,6 +29,7 @@
 		href={resolve(ROUTES.PROJECT(project.id))}
 		tabindex="0"
 		aria-label={`Select project ${project.name}`}
+		onclick={() => closeProjectSidebarOnMobile()}
 	>
 		<img
 			src={grayBG}

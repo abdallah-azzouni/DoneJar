@@ -65,4 +65,12 @@ export const confirmMenuStore = createDialogStore<ConfirmTarget | null>(false, n
 export const confirmMenu = (target: ConfirmTarget) => confirmMenuStore.ask(target);
 export const closeConfirmMenu = () => confirmMenuStore.respond(false);
 
+// --- PROJECT SIDEBAR ---
+export const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
 export const projectSideBarStore = createDialogStore();
+
+export function closeProjectSidebarOnMobile() {
+	if (typeof window !== 'undefined' && !window.matchMedia(DESKTOP_MEDIA_QUERY).matches) {
+		projectSideBarStore.close();
+	}
+}

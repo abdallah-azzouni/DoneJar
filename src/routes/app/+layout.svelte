@@ -11,7 +11,7 @@
 	import { resolve } from '$app/paths';
 	import { signOut } from '$lib/sb/auth';
 	import { projectStore } from '$lib/stores/projects.svelte';
-	import { projectSideBarStore, projectMenuStore } from '$lib/stores/dialog';
+	import { DESKTOP_MEDIA_QUERY, projectSideBarStore, projectMenuStore } from '$lib/stores/dialog';
 	import ConfirmationMenu from '$lib/popups/ConfirmationMenu.svelte';
 	import { notify } from '$lib/stores/notificationStore';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -22,7 +22,7 @@
 
 	let currentProjectId: string | null = null;
 
-	const isDesktop = new MediaQuery('(min-width: 1024px)');
+	const isDesktop = new MediaQuery(DESKTOP_MEDIA_QUERY);
 
 	let dismissed = $state(false);
 

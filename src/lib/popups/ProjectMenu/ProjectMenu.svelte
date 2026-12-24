@@ -3,11 +3,12 @@
 	import { deleteProject } from '$lib/actions';
 	import { projectStore } from '$lib/stores/projects.svelte';
 	import {
-		confirmMenu,
-		projectMenuStore,
 		closeProjectMenu,
+		closeProjectSidebarOnMobile,
+		confirmMenu,
+		editModeStore,
 		openProjectSetting,
-		editModeStore
+		projectMenuStore
 	} from '$lib/stores/dialog';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -63,6 +64,7 @@
 						<DropdownMenu.Item
 							class="w-full cursor-pointer border-b-2 border-black/5 px-4 py-3 text-left font-bold transition-colors outline-none data-highlighted:bg-gray-200"
 							onSelect={() => {
+								closeProjectSidebarOnMobile();
 								closeProjectMenu();
 								openProjectSetting(data?.project);
 							}}
@@ -73,6 +75,7 @@
 						<DropdownMenu.Item
 							class="w-full cursor-pointer border-b-2 border-black/5 px-4 py-3 text-left font-bold transition-colors outline-none data-highlighted:bg-gray-200"
 							onSelect={() => {
+								closeProjectSidebarOnMobile();
 								closeProjectMenu();
 								if (data?.project?.id !== projectStore.current?.id) {
 									goto(resolve(ROUTES.PROJECT(data!.project!.id)));
@@ -86,7 +89,10 @@
 
 						<DropdownMenu.Item
 							class="w-full cursor-pointer px-4 py-3 text-left font-bold text-red-600 transition-colors outline-none data-highlighted:bg-red-100 data-highlighted:text-red-700"
-							onSelect={async () => await handleDeleteProject()}
+							onSelect={async () => {
+								closeProjectSidebarOnMobile();
+								await handleDeleteProject();
+							}}
 						>
 							Delete Project
 						</DropdownMenu.Item>

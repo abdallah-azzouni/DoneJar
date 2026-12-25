@@ -22,7 +22,7 @@ DoneJar is an offline-first, kanban-style task manager where your completed task
 - **Secure Authentication** — Account creation, login, password reset, and secure session management via Supabase Auth.
 - **Rich Text Editor** — Quill 2.0 powers task descriptions (headers, lists, links, code blocks, video, and more).
 - **Dates & Priorities** — Rich metadata on every note with due dates and priority levels.
-- **Fully Accessible (A11y)** — Built on top of accessible headless primitives (`bits-ui` and `vaul-svelte`), offering full keyboard navigation, focus trap management, and screen-reader friendly ARIA roles.
+- **Keyboard-Friendly** — Enter, Ctrl/Cmd+Enter and Esc shortcuts for forms, N for new notes, and accessible primitives (`bits-ui`, `vaul-svelte`).
 - **Data Export & Import** — Complete local JSON backup and restore with Ajv schema validation.
 
 ---
@@ -136,7 +136,7 @@ The social and platform layer.
 - **Mobile & desktop apps** — Tauri packaging for native distribution
 - **Jar browsing** — view and retrieve notes from inside the physics jar ✅
 - **Column editing** — rename, reorder, add/remove columns ✅
-- **Accessibility** — keyboard navigation, ARIA roles, focus management
+- **Keyboard accessibility** — keyboard-friendly forms, dialogs and column editing ✅
 
 ---
 

@@ -2,6 +2,8 @@
 	import { createProject, editProject } from '$lib/actions';
 	import { textColorFromHex } from '$lib/UiHelper';
 	import { Dialog } from 'bits-ui';
+	import ModEnterHint from '$lib/components/ModEnterHint.svelte';
+	import { focusNextFocusable, isModEnter } from '$lib/keyboard';
 	import { notify } from '$lib/stores/notificationStore';
 	import { type ProjectDocType } from '$lib/db/schemas';
 	import {
@@ -18,6 +20,7 @@
 	let isOpen = $derived(projectSettingStore.isOpen);
 
 	let newProject = $state({} as ProjectDocType);
+	let projectFormEl = $state<HTMLFormElement>();
 
 	$effect(() => {
 		if (isOpen) {
@@ -34,6 +37,13 @@
 					};
 		}
 	});
+
+	function leaveFieldOnEnter(e: KeyboardEvent) {
+		if (e.key !== 'Enter' || e.isComposing) return;
+		e.preventDefault();
+		const input = e.currentTarget as HTMLElement;
+		focusNextFocusable(input, input.closest('form') ?? document);
+	}
 
 	async function handleSubmit(e: Event) {
 		e.preventDefault();
@@ -55,6 +65,20 @@
 			closeProjectSetting();
 		}
 	}
+
+	$effect(() => {
+		if (!isOpen) return;
+
+		const handleKeydown = (e: KeyboardEvent) => {
+			if (!isModEnter(e) || e.isComposing || e.repeat) return;
+			e.preventDefault();
+			e.stopPropagation();
+			projectFormEl?.requestSubmit();
+		};
+
+		window.addEventListener('keydown', handleKeydown, true);
+		return () => window.removeEventListener('keydown', handleKeydown, true);
+	});
 </script>
 
 <Dialog.Root
@@ -72,7 +96,11 @@
 			}}
 			class="fixed top-[7.5vh] left-1/2 z-9998 mx-auto h-[85vh] max-w-[90vw] -translate-x-1/2 overflow-hidden rounded-xl border-2 border-black p-6 shadow-[6px_6px_0px_rgba(0,0,0,0.15)]"
 		>
-			<form onsubmit={handleSubmit} class="flex h-full min-h-0 flex-col text-text-main">
+			<form
+				bind:this={projectFormEl}
+				onsubmit={handleSubmit}
+				class="flex h-full min-h-0 flex-col text-text-main"
+			>
 				<h1 class="text-center font-main text-3xl font-bold tracking-wide uppercase">
 					{#if newProject.id === ''}Create Project{:else}Edit Project{/if}
 				</h1>
@@ -87,6 +115,7 @@
 								required
 								placeholder="Project Name..."
 								maxlength={MAX_PROJECT_NAME_LENGTH}
+								onkeydown={leaveFieldOnEnter}
 							/>
 						</div>
 
@@ -134,6 +163,7 @@
 									min="1"
 									max="500"
 									required
+									onkeydown={leaveFieldOnEnter}
 								/>
 								<span class="ml-auto font-main text-sm text-gray-500"
 									>Items auto-resize to fit in the jar</span
@@ -161,9 +191,10 @@
 						</button>
 						<button
 							type="submit"
-							class="rounded-xl border-2 border-black bg-[#00E571] px-6 py-2.5 font-bold text-black shadow-[2px_2px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5"
+							class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-black bg-[#00E571] px-6 py-2.5 font-bold text-black shadow-[2px_2px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5"
 						>
 							{#if newProject.id === ''}Create{:else}Save Changes{/if}
+							<ModEnterHint />
 						</button>
 					</div>
 				</div>

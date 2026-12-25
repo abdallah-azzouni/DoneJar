@@ -18,6 +18,13 @@
 		['video', 'clean']
 	];
 
+	let quillInstance: QuillType | undefined;
+
+	// Lets the note title hand focus straight to the description body.
+	export function focusContent() {
+		quillInstance?.focus();
+	}
+
 	onMount(() => {
 		if (!editor) return;
 
@@ -53,6 +60,19 @@
 			placeholder: isReadOnly ? 'No text' : 'Write something...',
 			formats: formats
 		});
+		quillInstance = quill;
+
+		// Keep the formatting toolbar out of the Tab order so Tab goes from the
+		// note title straight into the description body. The toolbar stays usable
+		// with the pointer and through Quill's own shortcuts (e.g. Ctrl+B).
+		const toolbar = editor.parentElement?.querySelector('.ql-toolbar');
+		toolbar?.querySelectorAll<HTMLElement>('button, select, input, [tabindex]').forEach((el) => {
+			el.setAttribute('tabindex', '-1');
+		});
+
+		if (!isReadOnly) {
+			quill.root.tabIndex = 0;
+		}
 
 		// Notify when image insertion is blocked
 		const notifyBlocked = () => {

@@ -4,13 +4,15 @@
 	import { Dialog } from 'bits-ui';
 	import DatePicker from './DatePicker.svelte';
 	import QEditor from '$lib/components/QEditor.svelte';
+	import ModEnterHint from '$lib/components/ModEnterHint.svelte';
 	import { formatDueDate, isDueDatePast } from '$lib/UiHelper';
+	import { isModEnter } from '$lib/keyboard';
 	import { now } from '$lib/stores/timer';
 	import { notify } from '$lib/stores/notificationStore';
 	import { emptyNote, failure, type ActionResult } from '$lib/types';
 	import type { NoteDocType } from '$lib/db/schemas/index';
 	import { MAX_NOTE_TITLE_LENGTH, DEFAULT_NOTE_COLOR, DEFAULT_MENU_COLORS } from '$lib/constants';
-	import { confirmMenu, noteMenu } from '$lib/stores/dialog';
+	import { confirmMenu, confirmMenuStore, noteMenu } from '$lib/stores/dialog';
 	import { projectStore } from '$lib/stores/projects.svelte';
 	import { untrack } from 'svelte';
 	import { onMount } from 'svelte';
@@ -33,8 +35,16 @@
 	let original_description = $state('');
 
 	let showDatePicker = $state(false);
+	let qeditor = $state<{ focusContent: () => void }>();
+	let noteFormEl = $state<HTMLFormElement>();
 
 	// ─── Handlers ────────────────────────────────────
+	function handleTitleKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Enter' || e.isComposing) return;
+		e.preventDefault();
+		qeditor?.focusContent();
+	}
+
 	async function handleSubmit() {
 		workingNote.projectId = noteProjectId;
 		let col = workingNote.columnId ? await columnRepository.get(workingNote.columnId) : undefined;
@@ -111,6 +121,21 @@
 
 	const readOnly = $derived(noteMenu.data?.readOnly === true);
 	const isWide = new MediaQuery('(min-width: 640px)');
+
+	$effect(() => {
+		if (!noteMenu.isOpen) return;
+
+		const handleKeydown = (e: KeyboardEvent) => {
+			if (!isModEnter(e) || e.isComposing || e.repeat) return;
+			if (readOnly || showDatePicker || confirmMenuStore.isOpen) return;
+			e.preventDefault();
+			e.stopPropagation();
+			noteFormEl?.requestSubmit();
+		};
+
+		window.addEventListener('keydown', handleKeydown, true);
+		return () => window.removeEventListener('keydown', handleKeydown, true);
+	});
 </script>
 
 <DatePicker
@@ -139,6 +164,7 @@
 			<div class="flex h-full flex-col sm:flex-row">
 				<form
 					id="title-description-form"
+					bind:this={noteFormEl}
 					class="flex max-h-[48%] min-h-[36%] w-full flex-col space-y-2 pr-2 sm:max-h-full sm:min-h-full"
 					onsubmit={handleSubmit}
 				>
@@ -148,13 +174,18 @@
 						placeholder="Note title..."
 						maxlength={MAX_NOTE_TITLE_LENGTH}
 						bind:value={workingNote.title}
+						onkeydown={handleTitleKeydown}
 						required
 						disabled={readOnly}
 					/>
 					<hr class=" border border-gray-500" />
 
 					<div class="overflow-y-auto">
-						<QEditor bind:description={workingNote.description} isReadOnly={readOnly} />
+						<QEditor
+							bind:this={qeditor}
+							bind:description={workingNote.description}
+							isReadOnly={readOnly}
+						/>
 					</div>
 					{#if isWide.current}
 						<div class="mx-2 mt-auto flex justify-end gap-3 border-t-2 border-gray-200 pt-4">
@@ -167,11 +198,12 @@
 							</button>
 							{#if !readOnly}
 								<button
-									class="rounded-2xl border-2 border-black bg-green-400 px-8 py-2 font-bold shadow-[4px_4px_0px_rgba(0,0,0,1)] transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+									class="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-black bg-green-400 px-8 py-2 font-bold shadow-[4px_4px_0px_rgba(0,0,0,1)] transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
 									type="submit"
 									form="title-description-form"
 								>
 									Save Note
+									<ModEnterHint />
 								</button>
 							{:else}
 								<button
@@ -347,11 +379,12 @@
 						</button>
 						{#if !readOnly}
 							<button
-								class="rounded-2xl border-2 border-black bg-green-400 px-8 py-2 font-bold shadow-[4px_4px_0px_rgba(0,0,0,1)] transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+								class="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-black bg-green-400 px-8 py-2 font-bold shadow-[4px_4px_0px_rgba(0,0,0,1)] transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
 								type="submit"
 								form="title-description-form"
 							>
 								Save Note
+								<ModEnterHint />
 							</button>
 						{:else}
 							<button

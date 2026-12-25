@@ -1,0 +1,15 @@
+<script lang="ts">
+	import { modKeyLabel } from '$lib/keyboard';
+</script>
+
+<span
+	class="inline-flex items-center gap-0.5 text-xs font-normal text-current opacity-60"
+	aria-hidden="true"
+>
+	<kbd class="rounded border border-black/25 bg-black/10 px-1 py-0.5 font-sans text-xxs leading-none"
+		>{modKeyLabel()}</kbd
+	>
+	<kbd class="rounded border border-black/25 bg-black/10 px-1 py-0.5 font-sans text-xxs leading-none"
+		>↵</kbd
+	>
+</span>

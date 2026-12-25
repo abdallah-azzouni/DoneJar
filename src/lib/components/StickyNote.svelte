@@ -94,9 +94,10 @@
                {isDragging ? ' pointer-events-none scale-95 opacity-30 grayscale' : ''}"
 	>
 		<button
-			class="absolute top-3 right-3 z-50 hidden size-7 rounded-full border border-black group-hover:block {note.pinned
-				? 'block! bg-gray-300'
-				: 'bg-white'} hover:bg-amber-200"
+			class="absolute top-3 right-3 z-50 size-7 rounded-full border border-black transition-opacity group-hover:opacity-100 focus-visible:opacity-100 {note.pinned
+				? 'bg-gray-300 opacity-100'
+				: 'bg-white opacity-0'} hover:bg-amber-200"
+			aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
 			onclick={(e) => {
 				e.stopPropagation();
 				handlePinNote();

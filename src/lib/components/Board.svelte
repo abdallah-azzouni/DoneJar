@@ -1,8 +1,10 @@
 <script lang="ts">
 	// components
 	import StickyNote from '$lib/components/StickyNote.svelte';
+	import ModEnterHint from '$lib/components/ModEnterHint.svelte';
 	import BeakerPhysics from './BeakerPhysics.svelte';
 	import SortFilter from '$lib/components/SortFilter.svelte';
+	import { focusNextFocusable, hasOpenOverlay, isEditableTarget, isModEnter } from '$lib/keyboard';
 	// popups
 	import NoteMenu from '$lib/popups/noteMenu/NoteMenu.svelte';
 	import JarMenu from '$lib/popups/JarMenu/JarMenu.svelte';
@@ -13,7 +15,14 @@
 	import { projectStore } from '$lib/stores/projects.svelte';
 	import { columnRepository } from '$lib/db/dal';
 	import { searchQuery } from '$lib/stores/search';
-	import { openNoteMenu, noteMenu, confirmMenu, editModeStore } from '$lib/stores/dialog';
+	import {
+		openNoteMenu,
+		noteMenu,
+		confirmMenu,
+		confirmMenuStore,
+		editModeStore,
+		projectMenuStore
+	} from '$lib/stores/dialog';
 
 	// actions
 	import { moveNote } from '$lib/actions';
@@ -277,6 +286,7 @@
 	let draftColumns = $state<ColumnWithNotes[]>([]);
 	let addMenuOpen = $state(false);
 	let lastAddedId = $state<string | null>(null);
+	let editBoardEl = $state<HTMLElement>();
 	const draftHasJar = $derived(draftColumns.some((c) => c.specialType === 'jar'));
 
 	$effect(() => {
@@ -311,7 +321,7 @@
 			.sort((a, b) => a.position - b.position)
 			.map((c) => ({ ...c, notes: [...c.notes] }));
 		addMenuOpen = false;
-		lastAddedId = null;
+		lastAddedId = isWide.current ? (draftColumns[0]?.id ?? null) : null;
 		editMode = true;
 	}
 
@@ -325,7 +335,9 @@
 	}
 
 	async function saveEdit() {
+		if (saving) return;
 		saving = true;
+		draftColumns.forEach((column) => commitName(column));
 		const existingById = new Map(columns.map((c) => [c.id, c]));
 		const draftIds = new Set<string>();
 
@@ -453,8 +465,72 @@
 			node.select();
 		}
 	}
+
+	function focusColumnInput(columnId: string) {
+		const input = editBoardEl?.querySelector<HTMLInputElement>(
+			`input[data-column-input="${CSS.escape(columnId)}"]`
+		);
+		input?.focus();
+		input?.select();
+	}
+
+	// Enter in a column name confirms it and advances through the other column
+	// names; on the last one it leaves the field for the next control.
+	function handleColumnNameKeydown(e: KeyboardEvent, column: ColumnWithNotes, index: number) {
+		if (e.key !== 'Enter' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+		e.preventDefault();
+		commitName(column);
+		const next = draftColumns[index + 1];
+		if (next) {
+			focusColumnInput(next.id);
+		} else {
+			focusNextFocusable(e.currentTarget as HTMLElement, document);
+		}
+	}
+
+	function handleWindowKeydown(e: KeyboardEvent) {
+		if (confirmMenuStore.isOpen || hasOpenOverlay()) return;
+
+		if (editMode) {
+			if (e.isComposing || e.repeat) return;
+			if (e.key === 'Escape') {
+				if (addMenuOpen) {
+					e.preventDefault();
+					addMenuOpen = false;
+					return;
+				}
+				e.preventDefault();
+				cancelEdit();
+				return;
+			}
+			if (saving) return;
+			if (isModEnter(e)) {
+				e.preventDefault();
+				void saveEdit();
+			}
+			return;
+		}
+
+		if (
+			e.key.toLowerCase() !== 'n' ||
+			e.ctrlKey ||
+			e.metaKey ||
+			e.altKey ||
+			e.shiftKey ||
+			e.isComposing ||
+			e.repeat
+		) {
+			return;
+		}
+		if (isEditableTarget(e.target)) return;
+		if (!projectStore.current?.id || noteMenu.isOpen || projectMenuStore.isOpen || jarMenuOpen) return;
+		e.preventDefault();
+		openNoteMenu();
+	}
 	// ===================== END EDIT MODE ==========================
 </script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
 
 {#snippet dropOverlay()}
 	<div
@@ -470,6 +546,8 @@
 {#snippet createNoteButton()}<button
 		class="absolute right-0 bottom-0 m-2 size-15 cursor-pointer rounded-full border border-black bg-white p-2"
 		onclick={() => openNoteMenu()}
+		aria-label="New note"
+		title="New note (N)"
 	>
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"
 			><!--!Font Awesome Free v7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path
@@ -557,7 +635,7 @@
 {/if}
 
 {#if isWide.current && editMode}
-	<div class="flex h-full w-full flex-row overflow-hidden text-text-main">
+	<div bind:this={editBoardEl} class="flex h-full w-full flex-row overflow-hidden text-text-main">
 		{#each draftColumns as column, i (column.id)}
 			{@const isInbox = column.specialType === 'inbox'}
 			{@const isJar = column.specialType === 'jar'}
@@ -566,8 +644,22 @@
 					column.specialType
 				)}"
 			>
+				<!-- Rename. First in DOM so Tab goes from the name to this column's controls;
+				     order-2 keeps it visually below them. -->
+				<input
+					type="text"
+					bind:value={column.name}
+					maxlength={MAX_COLUMN_NAME_LENGTH}
+					aria-label="Column name"
+					data-column-input={column.id}
+					use:autofocusIf={column.id === lastAddedId}
+					onblur={() => commitName(column)}
+					onkeydown={(e) => handleColumnNameKeydown(e, column, i)}
+					class="order-2 w-full min-w-0 border-b-2 border-dashed border-black/50 bg-transparent text-center font-main font-bold outline-none focus:border-solid focus:border-black dark:border-white/50 dark:focus:border-white {editTitleSize}"
+				/>
+
 				<!-- Controls: reorder arrows on the left, delete (or lock) on the right -->
-				<div class="mb-2 flex w-full items-center justify-between">
+				<div class="order-1 mb-2 flex w-full items-center justify-between">
 					<div class="flex gap-2">
 						<button
 							type="button"
@@ -645,20 +737,8 @@
 					{/if}
 				</div>
 
-				<!-- Rename -->
-				<input
-					type="text"
-					bind:value={column.name}
-					maxlength={MAX_COLUMN_NAME_LENGTH}
-					aria-label="Column name"
-					use:autofocusIf={column.id === lastAddedId}
-					onblur={() => commitName(column)}
-					onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-					class="w-full min-w-0 border-b-2 border-dashed border-black/50 bg-transparent text-center font-main font-bold outline-none focus:border-solid focus:border-black dark:border-white/50 dark:focus:border-white {editTitleSize}"
-				/>
-
 				<!-- Body: dashed outline, notes shown dimmed and not interactive -->
-				<div class="relative mt-2 min-h-0 w-full flex-1">
+				<div class="relative order-3 mt-2 min-h-0 w-full flex-1">
 					<div
 						class="h-full w-full overflow-hidden rounded-xl border-2 border-dashed border-black/40 bg-panel dark:border-white/40"
 					>
@@ -741,12 +821,13 @@
 			>
 			<button
 				type="button"
-				class="rounded-lg border-2 border-black bg-amber-200 px-4 py-1.5 font-main text-xl font-bold shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
+				class="inline-flex items-center gap-2 rounded-lg border-2 border-black bg-amber-200 px-4 py-1.5 font-main text-xl font-bold shadow-[2px_2px_0px_#000] transition-all active:translate-y-0.5 active:shadow-none"
 				onclick={saveEdit}
 				disabled={saving}
 			>
 				{#if saving}Saving...{:else}
-					Save{/if}
+					Save
+					<ModEnterHint />{/if}
 			</button>
 		</div>
 	</div>

@@ -48,6 +48,8 @@
 		-webkit-user-select: none;
 		-ms-user-select: none;
 		-webkit-appearance: none;
+		user-select: none;
+		appearance: none;
 		background-color: WHITE;
 		background-image: none;
 		border: 1px solid #747775;

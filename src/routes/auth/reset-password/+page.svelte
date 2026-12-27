@@ -409,10 +409,6 @@
 		box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.08);
 	}
 
-	.input.input-error {
-		border-color: rgba(224, 82, 82, 0.6);
-	}
-
 	.input:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;

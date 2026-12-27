@@ -1,5 +1,6 @@
 import { sentryHandle, initCloudflareSentryHandle } from '@sentry/sveltekit';
 import { sequence } from '@sveltejs/kit/hooks';
+import type { HandleServerError } from '@sveltejs/kit';
 import * as Sentry from '@sentry/sveltekit';
 
 export const handle = sequence(
@@ -11,7 +12,7 @@ export const handle = sequence(
 	sentryHandle()
 );
 
-const myErrorHandler = ({ error, event }) => {
+const myErrorHandler: HandleServerError = ({ error, event }) => {
 	console.error('An error occurred on the server side:', error, event);
 };
 export const handleError = Sentry.handleErrorWithSentry(myErrorHandler);

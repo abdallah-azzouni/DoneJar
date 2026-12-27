@@ -63,6 +63,7 @@ export async function startReplication() {
 				collection: database[name],
 				replicationIdentifier: `${name}-supabase`,
 				live: true,
+				retryTime: 1000 * 30,
 				pull: {
 					batchSize: 50,
 					...(config.pullModifier ? { modifier: config.pullModifier } : {})

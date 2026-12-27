@@ -10,7 +10,16 @@ import { DB_NAME } from '$lib/constants';
 
 import type { ProjectDocType, ColumnDocType, NoteDocType, BackupDocType } from '$lib/db/schemas';
 import { nanoid } from 'nanoid';
-import type { ColumnWithNotes } from '$lib/types';
+import type { ColumnWithNotes, NewColumnDocType } from '$lib/types';
+
+export type NewNoteDocType = Omit<NoteDocType, 'createdAt' | 'updatedAt'>;
+export type NoteUpdateDocType = Partial<Omit<NoteDocType, 'id' | 'createdAt' | 'updatedAt'>> &
+	Pick<NoteDocType, 'id'>;
+export type NewProjectDocType = Omit<ProjectDocType, 'createdAt' | 'updatedAt'>;
+export type ProjectUpdateDocType = Partial<Omit<ProjectDocType, 'id' | 'createdAt' | 'updatedAt'>> &
+	Pick<ProjectDocType, 'id'>;
+export type ColumnUpdateDocType = Partial<Omit<ColumnDocType, 'id' | 'createdAt' | 'updatedAt'>> &
+	Pick<ColumnDocType, 'id'>;
 
 export async function clearDatabase() {
 	await closeDb();
@@ -39,15 +48,22 @@ export const noteRepository = {
 		const column = await db$.columns.findOne(note.columnId).exec();
 		return column ? column.projectId : null;
 	},
-	add: async (note: NoteDocType) => {
+	add: async (note: NewNoteDocType) => {
 		const db$ = await db();
-		await db$.notes.insert(note);
+		const now = new Date().toISOString();
+		await db$.notes.insert({ ...note, createdAt: now, updatedAt: now });
 	},
-	update: async (note: Partial<NoteDocType> & Pick<NoteDocType, 'id'>): Promise<void> => {
+	update: async (note: NoteUpdateDocType): Promise<void> => {
 		const db$ = await db();
 		const doc = await db$.notes.findOne(note.id).exec();
 		if (!doc) return;
-		await doc.incrementalPatch(note);
+		const {
+			id: _id,
+			createdAt: _createdAt,
+			updatedAt: _updatedAt,
+			...changes
+		} = note as Partial<NoteDocType> & Pick<NoteDocType, 'id'>;
+		await doc.incrementalPatch({ ...changes, updatedAt: new Date().toISOString() });
 	},
 	getBulkByIds: async (ids: string[]): Promise<NoteDocType[]> => {
 		const db$ = await db();
@@ -56,13 +72,17 @@ export const noteRepository = {
 	},
 	bulkUpsert: async (notes: NoteDocType[]) => {
 		const db$ = await db();
+		// Restore path: preserve the timestamps stored in the backup.
 		await db$.notes.bulkUpsert(notes);
 	},
 
 	deleteFullNote: async (noteId: string) => {
 		const db$ = await db();
 		const note = await db$.notes.findOne(noteId).exec();
-		if (note) await note.incrementalRemove();
+		if (note) {
+			await note.incrementalPatch({ updatedAt: new Date().toISOString() });
+			await note.incrementalRemove();
+		}
 	}
 };
 
@@ -77,26 +97,37 @@ export const columnRepository = {
 		return await db$.columns.find({ selector: { projectId } }).exec();
 	},
 
-	add: async (column: ColumnDocType): Promise<void> => {
+	add: async (column: NewColumnDocType): Promise<void> => {
 		const db$ = await db();
-		await db$.columns.insert(column);
+		const now = new Date().toISOString();
+		await db$.columns.insert({ ...column, createdAt: now, updatedAt: now });
 	},
 
-	addAll: async (columns: ColumnDocType[]): Promise<void> => {
+	addAll: async (columns: NewColumnDocType[]): Promise<void> => {
 		const db$ = await db();
-		await db$.columns.bulkInsert(columns);
+		const now = new Date().toISOString();
+		await db$.columns.bulkInsert(
+			columns.map((column) => ({ ...column, createdAt: now, updatedAt: now }))
+		);
 	},
 
 	bulkUpsert: async (columns: ColumnDocType[]): Promise<void> => {
 		const db$ = await db();
+		// Restore path: preserve the timestamps stored in the backup.
 		await db$.columns.bulkUpsert(columns);
 	},
 
-	update: async (column: Partial<ColumnDocType> & Pick<ColumnDocType, 'id'>): Promise<void> => {
+	update: async (column: ColumnUpdateDocType): Promise<void> => {
 		const db$ = await db();
 		const doc = await db$.columns.findOne(column.id).exec();
 		if (!doc) return;
-		await doc.incrementalPatch(column);
+		const {
+			id: _id,
+			createdAt: _createdAt,
+			updatedAt: _updatedAt,
+			...changes
+		} = column as Partial<ColumnDocType> & Pick<ColumnDocType, 'id'>;
+		await doc.incrementalPatch({ ...changes, updatedAt: new Date().toISOString() });
 	},
 
 	getBulkByIds: async (ids: string[]): Promise<ColumnDocType[]> => {
@@ -114,10 +145,14 @@ export const columnRepository = {
 		const db$ = await db();
 		const notes = await db$.notes.find({ selector: { columnId } }).exec();
 		for (const note of notes) {
+			await note.incrementalPatch({ updatedAt: new Date().toISOString() });
 			await note.incrementalRemove();
 		}
 		const col = await db$.columns.findOne(columnId).exec();
-		if (col) await col.incrementalRemove();
+		if (col) {
+			await col.incrementalPatch({ updatedAt: new Date().toISOString() });
+			await col.incrementalRemove();
+		}
 	}
 };
 
@@ -132,16 +167,23 @@ export const projectRepository = {
 		return await db$.projects.find({ sort: [{ createdAt: 'asc' }] }).exec();
 	},
 
-	add: async (project: ProjectDocType): Promise<void> => {
+	add: async (project: NewProjectDocType): Promise<void> => {
 		const db$ = await db();
-		await db$.projects.insert(project);
+		const now = new Date().toISOString();
+		await db$.projects.insert({ ...project, createdAt: now, updatedAt: now });
 	},
 
-	update: async (project: Partial<ProjectDocType> & Pick<ProjectDocType, 'id'>): Promise<void> => {
+	update: async (project: ProjectUpdateDocType): Promise<void> => {
 		const db$ = await db();
 		const doc = await db$.projects.findOne(project.id).exec();
 		if (!doc) return;
-		await doc.incrementalPatch(project);
+		const {
+			id: _id,
+			createdAt: _createdAt,
+			updatedAt: _updatedAt,
+			...changes
+		} = project as Partial<ProjectDocType> & Pick<ProjectDocType, 'id'>;
+		await doc.incrementalPatch({ ...changes, updatedAt: new Date().toISOString() });
 	},
 
 	getBulkByIds: async (ids: string[]): Promise<ProjectDocType[]> => {
@@ -152,6 +194,7 @@ export const projectRepository = {
 
 	bulkUpsert: async (projects: ProjectDocType[]): Promise<void> => {
 		const db$ = await db();
+		// Restore path: preserve the timestamps stored in the backup.
 		await db$.projects.bulkUpsert(projects);
 	},
 
@@ -166,7 +209,10 @@ export const projectRepository = {
 		const columns = await db$.columns.find({ selector: { projectId } }).exec();
 		await Promise.all(columns.map((c) => columnRepository.deleteFullColumn(c.id)));
 		const project = await db$.projects.findOne(projectId).exec();
-		if (project) await project.incrementalRemove();
+		if (project) {
+			await project.incrementalPatch({ updatedAt: new Date().toISOString() });
+			await project.incrementalRemove();
+		}
 	}
 };
 
@@ -175,7 +221,7 @@ export const projectService = {
 	 * Orchestrates project & column creation in one atomic step.
 	 * Uses existing repos to maintain consistency.
 	 */
-	createProjectWithColumns: async (project: ProjectDocType, columns: ColumnDocType[]) => {
+	createProjectWithColumns: async (project: NewProjectDocType, columns: NewColumnDocType[]) => {
 		await projectRepository.add(project);
 		await columnRepository.addAll(columns);
 	},

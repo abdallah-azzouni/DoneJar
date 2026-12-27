@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { noteRepository } from '$lib/db/dal';
+import { noteRepository, type NewNoteDocType } from '$lib/db/dal';
 
 import { failure, success, type ActionResult } from '$lib/types';
 import type { NoteDocType } from '$lib/db/schemas/note';
@@ -11,7 +11,7 @@ import type { NoteDocType } from '$lib/db/schemas/note';
 export async function createNote(note: NoteDocType): Promise<ActionResult> {
 	try {
 		const noteId = nanoid();
-		const newNote: NoteDocType = {
+		const newNote: NewNoteDocType = {
 			id: noteId,
 			userId: null,
 			projectId: note.projectId,
@@ -23,8 +23,6 @@ export async function createNote(note: NoteDocType): Promise<ActionResult> {
 			dueDateHasTime: note.dueDateHasTime,
 			dueDateTimestamp: note.dueDateTimestamp,
 			priority: note.priority,
-			createdAt: new Date().toISOString(),
-			updatedAt: new Date().toISOString(),
 			pinned: note.pinned
 		};
 
@@ -53,10 +51,8 @@ export async function editNote(note: NoteDocType): Promise<ActionResult> {
 			dueDateHasTime: note.dueDateHasTime,
 			dueDateTimestamp: note.dueDateTimestamp,
 			priority: note.priority,
-			createdAt: note.createdAt || new Date().toISOString(),
-			updatedAt: new Date().toISOString(),
 			pinned: note.pinned
-		} as NoteDocType);
+		});
 	} catch (error) {
 		return failure(`Error editing note: ${error}`);
 	}
@@ -92,8 +88,7 @@ export async function moveNote(noteId: string, newColumnId: string): Promise<Act
 
 		await noteRepository.update({
 			id: noteId,
-			columnId: newColumnId,
-			updatedAt: new Date().toISOString()
+			columnId: newColumnId
 		});
 	} catch (error) {
 		return failure(`Error moving note: ${error}`);
@@ -110,8 +105,7 @@ export async function togglePinNote(noteId: string): Promise<ActionResult> {
 
 		await noteRepository.update({
 			id: noteId,
-			pinned: !note.pinned,
-			updatedAt: new Date().toISOString()
+			pinned: !note.pinned
 		});
 	} catch (error) {
 		return failure(`Error toggling pin on note: ${error}`);

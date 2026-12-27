@@ -78,6 +78,12 @@ const _create = async () => {
 				1: function (oldDocument) {
 					oldDocument.userId = null;
 					return oldDocument;
+				},
+				2: function (oldDocument) {
+					const now = new Date().toISOString();
+					oldDocument.createdAt = oldDocument.createdAt ?? now;
+					oldDocument.updatedAt = oldDocument.updatedAt ?? now;
+					return oldDocument;
 				}
 			}
 		},

@@ -7,7 +7,7 @@ import {
 export const columnSchemaLiteral = {
 	title: 'column schema',
 	description: 'describes a column in DoneJar',
-	version: 1,
+	version: 2,
 	keyCompression: true,
 	primaryKey: 'id',
 	type: 'object',
@@ -19,9 +19,22 @@ export const columnSchemaLiteral = {
 		sortKey: { type: ['string', 'null'] },
 		filters: { type: ['string', 'null'] },
 		position: { type: 'number' },
+		createdAt: { type: 'string', format: 'date-time' },
+		updatedAt: { type: 'string', format: 'date-time' },
 		specialType: { type: ['string', 'null'], enum: ['jar', 'inbox', null] }
 	},
-	required: ['id', 'userId', 'projectId', 'name', 'sortKey', 'filters', 'position', 'specialType'],
+	required: [
+		'id',
+		'userId',
+		'projectId',
+		'name',
+		'sortKey',
+		'filters',
+		'position',
+		'createdAt',
+		'updatedAt',
+		'specialType'
+	],
 	indexes: ['projectId']
 } as const;
 

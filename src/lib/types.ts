@@ -5,10 +5,12 @@ export const failure = (message: string): ActionResult => ({ type: 'error', mess
 export const success = (message: string): ActionResult => ({ type: 'success', message });
 export const info = (message: string): ActionResult => ({ type: 'info', message });
 
+export type NewColumnDocType = Omit<ColumnDocType, 'createdAt' | 'updatedAt'>;
+
 export function emptyColumn(
-	partial: Omit<ColumnDocType, 'userId' | 'sortKey' | 'filters' | 'specialType' | 'name'> &
+	partial: Omit<NewColumnDocType, 'userId' | 'sortKey' | 'filters' | 'specialType' | 'name'> &
 		Partial<Pick<ColumnDocType, 'userId' | 'sortKey' | 'filters' | 'specialType' | 'name'>>
-): ColumnDocType {
+): NewColumnDocType {
 	return {
 		userId: null,
 		filters: '[]',

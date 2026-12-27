@@ -1,12 +1,11 @@
 import { nanoid } from 'nanoid';
 import type { ActionResult } from '$lib/types';
-import { emptyColumn } from '$lib/types';
+import { emptyColumn, type NewColumnDocType } from '$lib/types';
 import { failure, success } from '$lib/types';
 import { goto } from '$app/navigation';
 import { ROUTES } from '$lib/constants';
 import { resolve } from '$app/paths';
-import { projectRepository, projectService } from '$lib/db/dal';
-import type { ColumnDocType, ProjectDocType } from '$lib/db/schemas/index';
+import { projectRepository, projectService, type NewProjectDocType } from '$lib/db/dal';
 
 /**
  * Creates a new project and adds it to the projects store.
@@ -23,7 +22,7 @@ export async function createProject(
 ): Promise<ActionResult> {
 	const projectId = nanoid();
 
-	let newColumns: ColumnDocType[] = [];
+	let newColumns: NewColumnDocType[] = [];
 
 	newColumns = [
 		emptyColumn({ id: nanoid(), projectId, name: 'TODO', position: 0, specialType: 'inbox' }),
@@ -33,14 +32,12 @@ export async function createProject(
 
 	try {
 		// Create project with columns
-		const newProject: ProjectDocType = {
+		const newProject: NewProjectDocType = {
 			id: projectId,
 			userId: null,
 			name,
 			color,
-			maxCapacity,
-			createdAt: new Date().toISOString(),
-			updatedAt: new Date().toISOString()
+			maxCapacity
 		};
 
 		await projectService.createProjectWithColumns(newProject, newColumns);
@@ -77,10 +74,7 @@ export async function editProject(projectInfo: {
 	id: string;
 }): Promise<ActionResult> {
 	try {
-		await projectRepository.update({
-			...projectInfo,
-			updatedAt: new Date().toISOString()
-		});
+		await projectRepository.update(projectInfo);
 	} catch (error) {
 		return failure(`Error editing project: ${error}`);
 	}

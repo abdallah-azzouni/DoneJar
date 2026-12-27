@@ -21,6 +21,7 @@ export function emptyColumn(
 export const emptyNote: NoteDocType = {
 	id: '',
 	userId: null,
+	projectId: '',
 	columnId: '',
 	title: '',
 	pinned: false,

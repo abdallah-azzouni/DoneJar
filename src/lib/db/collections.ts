@@ -30,6 +30,10 @@ export async function addAppCollections(database: RxDatabase) {
 				3: function (oldDocument) {
 					delete oldDocument.type;
 					return oldDocument;
+				},
+				4: function (oldDocument) {
+					oldDocument.position = oldDocument.position ?? 0;
+					return oldDocument;
 				}
 			}
 		},

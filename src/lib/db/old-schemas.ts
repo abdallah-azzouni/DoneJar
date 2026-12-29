@@ -127,6 +127,43 @@ const projectVersions = {
 			createdAt: ISO,
 			updatedAt: ISO
 		}
+	},
+	4: {
+		schema: {
+			...projectBase,
+			version: 4,
+			properties: {
+				id,
+				userId: nullableStr,
+				name: projectName,
+				color,
+				maxCapacity,
+				position: num,
+				createdAt: indexedDate,
+				updatedAt: date
+			},
+			required: [
+				'id',
+				'userId',
+				'name',
+				'color',
+				'maxCapacity',
+				'position',
+				'createdAt',
+				'updatedAt'
+			],
+			indexes: ['createdAt']
+		},
+		doc: {
+			id: 'project1',
+			userId: null,
+			name: 'Home',
+			color: '#ff0000',
+			maxCapacity: 100,
+			position: 0,
+			createdAt: ISO,
+			updatedAt: ISO
+		}
 	}
 };
 

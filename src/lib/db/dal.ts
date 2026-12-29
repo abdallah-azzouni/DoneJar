@@ -164,7 +164,10 @@ export const projectRepository = {
 
 	getAll: async (): Promise<ProjectDocType[]> => {
 		const db$ = await db();
-		return await db$.projects.find({ sort: [{ createdAt: 'asc' }] }).exec();
+		const docs = await db$.projects
+			.find({ sort: [{ position: 'asc' }, { createdAt: 'asc' }] })
+			.exec();
+		return docs.map((doc) => doc.toJSON());
 	},
 
 	add: async (project: NewProjectDocType): Promise<void> => {
@@ -229,7 +232,7 @@ export const projectService = {
 		from(db()).pipe(
 			switchMap((database) => {
 				return database.projects
-					.find({ sort: [{ createdAt: 'asc' }] })
+					.find({ sort: [{ position: 'asc' }, { createdAt: 'asc' }] })
 					.$.pipe(map((docs) => docs.map((d) => d.toJSON())));
 			})
 		)

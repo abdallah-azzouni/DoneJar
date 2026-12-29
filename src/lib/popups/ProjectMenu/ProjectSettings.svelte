@@ -12,6 +12,7 @@
 		DEFAULT_MENU_COLORS
 	} from '$lib/constants';
 	import { projectSettingStore, closeProjectSetting } from '$lib/stores/dialog';
+	import { projectStore } from '$lib/stores/projects.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	const isWide = new MediaQuery('(min-width: 640px)');
@@ -32,6 +33,7 @@
 						name: '',
 						color: DEFAULT_PROJECT_COLOR,
 						maxCapacity: 100,
+						position: projectStore.projects.length + 1,
 						createdAt: '',
 						updatedAt: ''
 					};
@@ -52,7 +54,12 @@
 		newProject.maxCapacity = Number(newProject.maxCapacity);
 
 		if (newProject.id === '') {
-			const result = await createProject(newProject.name, newProject.color, newProject.maxCapacity);
+			const result = await createProject(
+				newProject.name,
+				newProject.color,
+				newProject.maxCapacity,
+				newProject.position
+			);
 			notify(result);
 			pass &&= result.type === 'success';
 		} else {

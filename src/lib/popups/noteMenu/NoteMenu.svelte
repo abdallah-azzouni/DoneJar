@@ -40,7 +40,13 @@
 
 	// ─── Handlers ────────────────────────────────────
 	function handleTitleKeydown(e: KeyboardEvent) {
-		if (e.key !== 'Enter' || e.isComposing) return;
+		if (e.isComposing) return;
+		if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			e.preventDefault();
+			qeditor?.focusContent();
+			return;
+		}
+		if (e.key !== 'Enter') return;
 		e.preventDefault();
 		qeditor?.focusContent();
 	}

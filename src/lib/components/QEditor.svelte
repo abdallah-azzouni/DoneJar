@@ -20,9 +20,12 @@
 
 	let quillInstance: QuillType | undefined;
 
-	// Lets the note title hand focus straight to the description body.
+	// Lets the note title hand focus straight to the end of the description body.
 	export function focusContent() {
-		quillInstance?.focus();
+		if (!quillInstance) return;
+		const end = Math.max(0, quillInstance.getLength() - 1);
+		quillInstance.setSelection(end, 0);
+		quillInstance.scrollSelectionIntoView();
 	}
 
 	onMount(() => {

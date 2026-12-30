@@ -36,8 +36,8 @@
 	} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 	import { fade, fly } from 'svelte/transition';
 	import { getSortComparator } from '$lib/sort';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { untrack } from 'svelte';
+	import { SvelteMap, SvelteSet, MediaQuery } from 'svelte/reactivity';
 	import { MAX_COLUMNS, MAX_COLUMN_NAME_LENGTH } from '$lib/constants';
 	import { nanoid } from 'nanoid';
 
@@ -113,9 +113,9 @@
 
 	// Sort & Filter
 	let availableColorsByColumn = $derived.by(() => {
-		const map = new Map<string, string[]>();
+		const map = new SvelteMap<string, string[]>();
 		for (const col of columns) {
-			const colors = new Set<string>();
+			const colors = new SvelteSet<string>();
 			for (const note of col.notes) {
 				if (note.color) colors.add(note.color);
 			}
@@ -339,7 +339,7 @@
 		saving = true;
 		draftColumns.forEach((column) => commitName(column));
 		const existingById = new Map(columns.map((c) => [c.id, c]));
-		const draftIds = new Set<string>();
+		const draftIds = new SvelteSet<string>();
 
 		try {
 			if (!projectStore.current?.id) throw new Error('Project not found');
@@ -523,7 +523,8 @@
 			return;
 		}
 		if (isEditableTarget(e.target)) return;
-		if (!projectStore.current?.id || noteMenu.isOpen || projectMenuStore.isOpen || jarMenuOpen) return;
+		if (!projectStore.current?.id || noteMenu.isOpen || projectMenuStore.isOpen || jarMenuOpen)
+			return;
 		e.preventDefault();
 		openNoteMenu();
 	}

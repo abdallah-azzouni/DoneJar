@@ -6,10 +6,12 @@
 	class="hidden items-center gap-0.5 text-xs font-normal text-current opacity-60 sm:inline-flex"
 	aria-hidden="true"
 >
-	<kbd class="rounded border border-black/25 bg-black/10 px-1 py-0.5 font-sans text-xxs leading-none"
+	<kbd
+		class="text-xxs rounded border border-black/25 bg-black/10 px-1 py-0.5 font-sans leading-none"
 		>{modKeyLabel()}</kbd
 	>
-	<kbd class="rounded border border-black/25 bg-black/10 px-1 py-0.5 font-sans text-xxs leading-none"
+	<kbd
+		class="text-xxs rounded border border-black/25 bg-black/10 px-1 py-0.5 font-sans leading-none"
 		>↵</kbd
 	>
 </span>

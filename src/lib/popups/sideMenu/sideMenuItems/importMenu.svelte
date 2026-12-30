@@ -9,7 +9,6 @@
 	let dragOver = $state(false);
 	let selectedFile = $state<File | null>(null);
 	let parsedBackup = $state<BackupDocType | null>(null);
-	let selectedProjectIds = $state<Set<string>>(new Set());
 	let importing = $state(false);
 	let fileInput: HTMLInputElement;
 
@@ -34,17 +33,11 @@
 		}
 	}
 
-	$effect(() => {
-		const _ = parsedBackup;
-		selectedProjectIds = new Set();
-	});
-
 	const canImport = $derived(!!parsedBackup);
 
 	function removeFile() {
 		selectedFile = null;
 		parsedBackup = null;
-		selectedProjectIds = new Set();
 	}
 
 	async function handleImport() {

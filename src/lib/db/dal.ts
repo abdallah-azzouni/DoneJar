@@ -1,7 +1,7 @@
 // data access layer
 import { db, closeDb, resetDb } from '$lib/db/db.svelte';
 import { switchMap, map } from 'rxjs/operators';
-import { combineLatest, of, from } from 'rxjs';
+import { combineLatest, from } from 'rxjs';
 import { removeRxDatabase } from 'rxdb';
 import { getRxStorageDexie } from 'rxdb/plugins/storage-dexie';
 import { wrappedKeyCompressionStorage } from 'rxdb/plugins/key-compression';
@@ -315,8 +315,6 @@ export const backupService = {
 		const columnIds = columns.map((c) => c.id);
 		const notes = await db$.notes.find({ selector: { columnId: { $in: columnIds } } }).exec();
 
-		const noteIds = notes.map((note) => note.id);
-
 		return {
 			projects: projects.map((p) => p.toJSON()),
 			columns: columns.map((c) => c.toJSON()),
@@ -324,12 +322,3 @@ export const backupService = {
 		};
 	}
 };
-
-function blobToBase64(blob: Blob): Promise<string> {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onloadend = () => resolve(reader.result as string);
-		reader.onerror = reject;
-		reader.readAsDataURL(blob);
-	});
-}

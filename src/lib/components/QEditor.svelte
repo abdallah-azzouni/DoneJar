@@ -12,9 +12,10 @@
 	}: { description: string | null; isReadOnly: boolean | undefined } = $props();
 
 	let toolbarOptions = [
-		[{ header: 1 }, { header: 2 }, { align: [] }, 'blockquote', 'code', 'link'],
-		['bold', 'italic', 'underline', 'strike'],
+		[{ align: [] }, 'bold', 'italic', 'underline', 'strike'],
+		[{ header: 1 }, { header: 2 }],
 		[{ list: 'ordered' }, { list: 'bullet' }, { list: 'check' }],
+		['blockquote', 'code', 'link'],
 		['video', 'clean']
 	];
 
@@ -109,7 +110,9 @@
 	});
 </script>
 
-<div class="editor-wrapper doodle-border max-h-full w-full overflow-hidden bg-panel text-text-main">
+<div
+	class="editor-wrapper doodle-border h-full max-h-full w-full overflow-hidden bg-panel text-text-main"
+>
 	<div bind:this={editor}></div>
 </div>
 
@@ -124,6 +127,33 @@
 		border: none;
 		border-bottom: 1px solid #ccc;
 		flex-shrink: 0; /* Prevents the toolbar from disappearing/squishing */
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: center;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.editor-wrapper :global(.ql-toolbar.ql-snow::-webkit-scrollbar) {
+		display: none;
+	}
+
+	/* Fallback: when a dropdown picker opens, stop clipping so its menu is visible. */
+	.editor-wrapper :global(.ql-toolbar.ql-snow:has(.ql-picker.ql-expanded)) {
+		overflow: visible;
+	}
+
+	.editor-wrapper :global(.ql-toolbar.ql-snow .ql-formats) {
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+
+	.editor-wrapper :global(.ql-toolbar.ql-snow button),
+	.editor-wrapper :global(.ql-toolbar.ql-snow .ql-picker) {
+		flex-shrink: 0;
 	}
 
 	.editor-wrapper :global(.ql-container.ql-snow) {

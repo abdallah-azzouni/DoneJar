@@ -35,6 +35,7 @@
 	let original_description = $state('');
 
 	let showDatePicker = $state(false);
+	let settingsExpanded = $state(false);
 	let qeditor = $state<{ focusContent: () => void }>();
 	let noteFormEl = $state<HTMLFormElement>();
 
@@ -128,6 +129,11 @@
 	const readOnly = $derived(noteMenu.data?.readOnly === true);
 	const isWide = new MediaQuery('(min-width: 640px)');
 
+	// On mobile, settings start collapsed every time a note is opened.
+	$effect(() => {
+		if (noteMenu.isOpen) settingsExpanded = false;
+	});
+
 	$effect(() => {
 		if (!noteMenu.isOpen) return;
 
@@ -171,7 +177,7 @@
 				<form
 					id="title-description-form"
 					bind:this={noteFormEl}
-					class="flex max-h-[48%] min-h-[36%] w-full flex-col space-y-2 pr-2 sm:max-h-full sm:min-h-full"
+					class="flex min-h-0 w-full flex-1 flex-col space-y-2 pr-2 sm:max-h-full sm:min-h-full sm:flex-initial"
 					onsubmit={handleSubmit}
 				>
 					<input
@@ -186,7 +192,7 @@
 					/>
 					<hr class=" border border-gray-500" />
 
-					<div class="overflow-y-auto">
+					<div class="min-h-0 flex-1 overflow-hidden">
 						<QEditor
 							bind:this={qeditor}
 							bind:description={workingNote.description}
@@ -223,159 +229,243 @@
 						</div>
 					{/if}
 				</form>
-				<div
-					class="flex w-full flex-col gap-1 overflow-y-auto border-gray-500 pl-4 font-main text-xl sm:w-5/6 sm:overflow-hidden sm:border-l-2 md:w-2/3 lg:w-1/2 xl:w-2/5 2xl:w-1/3"
-				>
-					<div
-						class="space-y-2 overflow-x-hidden overflow-y-auto *:flex *:flex-row *:gap-3 sm:space-y-0 sm:*:flex-col sm:*:gap-0"
-					>
-						<div>
-							<span class="mb-1 block">Project</span>
-							<div class="relative">
-								<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">📁</span>
-								<select
-									bind:value={noteProjectId}
-									disabled={readOnly}
-									class="doodle-border w-full cursor-pointer bg-panel pr-4 pl-10 disabled:appearance-none"
-								>
-									{#each projectStore.projects as project (project.id)}
-										<option value={project.id}>{project.name}</option>
-									{/each}
-								</select>
-							</div>
-						</div>
-						<div>
-							<span class="mb-1 block">Color</span>
-							<div class="flex gap-1 p-1">
-								{#if !readOnly}
-									<div class="grid grid-cols-[repeat(4,auto)_auto] justify-start gap-2">
-										{#each DEFAULT_MENU_COLORS as paletteColor (paletteColor)}
-											<button
-												type="button"
-												class="size-9 rounded-xl border-2 border-black transition-all hover:scale-110 active:scale-100 dark:border-white"
-												style:background-color={paletteColor}
-												class:border-4={workingNote.color === paletteColor}
-												onclick={() => (workingNote.color = paletteColor)}
-												title="Select color {paletteColor}"
-											></button>
-										{/each}
-
-										<label
-											class="relative col-start-5 row-span-2 row-start-1 flex w-9 cursor-pointer items-center justify-center rounded-xl border-2 border-border-main transition-all hover:scale-105 active:scale-100"
-											class:border-dashed={!isCustomColor}
-											class:hover:bg-black={!isCustomColor}
-											class:border-4={isCustomColor}
-											style:background-color={isCustomColor ? workingNote.color : 'transparent'}
-											title="Pick a custom color"
-										>
-											<span
-												class="text-xl font-bold"
-												style:color={isCustomColor
-													? textColorFromHex(workingNote.color)
-													: 'var(--text-main)'}
-											>
-												+
-											</span>
-											<input
-												type="color"
-												bind:value={workingNote.color}
-												class="absolute inset-0 size-full cursor-pointer opacity-0"
-											/>
-										</label>
-									</div>
-								{:else}
-									<button
-										type="button"
-										disabled={true}
-										class="pointer-events-none size-10 rounded-xl border-2 border-black transition-all"
-										style:background-color={workingNote.color}
-										title="Color {workingNote.color}"
-									>
-									</button>
-								{/if}
-							</div>
-						</div>
-
-						<div>
-							<span class="mb-1 block">Due Date</span>
-							<button
-								disabled={readOnly}
-								class="doodle-border flex w-full items-center justify-center gap-2 bg-panel py-2 disabled:pointer-events-none"
-								onclick={() => (showDatePicker = true)}
-							>
-								{#if workingNote.dueDateTimestamp}
-									<span
-										class={isDueDatePast(
-											workingNote.dueDateTimestamp,
-											workingNote.dueDateHasTime,
-											new Date()
-										)
-											? 'text-red-500'
-											: ''}
-									>
-										{formatDueDate(workingNote.dueDateTimestamp, workingNote.dueDateHasTime, $now)}
-									</span>
-								{:else if !readOnly}
-									<span class="text-gray-400">Set Date...</span>
-								{:else}
-									<span class="text-gray-400">No Due Date</span>
-								{/if}
-							</button>
-						</div>
-						<div>
-							<span class="mb-1 block"
-								>{readOnly && !workingNote.priority ? 'No Priority' : 'Priority'}</span
-							>
-							<div class="flex w-full items-center gap-2 font-main text-2xl">
-								<button
-									class="doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
-									'low'
-										? 'bg-blue-100 text-blue-800'
-										: readOnly
-											? 'hidden'
-											: 'bg-panel'}"
-									disabled={readOnly}
-									onclick={() => {
-										workingNote.priority = workingNote.priority === 'low' ? null : 'low';
-									}}>Low</button
-								>
-								<button
-									class=" doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
-									'medium'
-										? 'bg-amber-100 text-amber-800'
-										: readOnly
-											? 'hidden'
-											: 'bg-panel'}"
-									disabled={readOnly}
-									onclick={() => {
-										workingNote.priority = workingNote.priority === 'medium' ? null : 'medium';
-									}}>Medium</button
-								>
-								<button
-									class=" doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
-									'high'
-										? 'bg-red-100 text-red-800'
-										: readOnly
-											? 'hidden'
-											: 'bg-panel'}"
-									disabled={readOnly}
-									onclick={() => {
-										workingNote.priority = workingNote.priority === 'high' ? null : 'high';
-									}}>High</button
-								>
-							</div>
-						</div>
-					</div>
-					<div class="mt-auto flex justify-end gap-3 border-t-2 border-gray-200 pt-2">
-						<button
-							class="mt-auto ml-auto w-full rounded-2xl bg-red-700 px-5 py-3 font-bold text-white sm:size-fit"
-							class:hidden={workingNote.id === ''}
-							onclick={async () => await handleDeleteNote()}>Delete</button
-						>
-					</div>
-				</div>
 				{#if !isWide.current}
-					<div class="mt-auto flex justify-between border-t-2 border-gray-200 pt-4">
+					<button
+						type="button"
+						class="flex w-full shrink-0 items-center justify-between gap-2 border-t-2 border-gray-200 py-2 font-main text-lg"
+						aria-expanded={settingsExpanded}
+						aria-controls="note-settings-panel"
+						onclick={() => (settingsExpanded = !settingsExpanded)}
+					>
+						<span class="flex shrink-0 items-center gap-2">
+							<svg
+								class="size-5 shrink-0"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								aria-hidden="true"
+							>
+								<line x1="21" x2="14" y1="4" y2="4" />
+								<line x1="10" x2="3" y1="4" y2="4" />
+								<line x1="21" x2="12" y1="12" y2="12" />
+								<line x1="8" x2="3" y1="12" y2="12" />
+								<line x1="21" x2="16" y1="20" y2="20" />
+								<line x1="12" x2="3" y1="20" y2="20" />
+								<line x1="14" x2="14" y1="2" y2="6" />
+								<line x1="8" x2="8" y1="10" y2="14" />
+								<line x1="16" x2="16" y1="18" y2="22" />
+							</svg>
+							Settings
+						</span>
+						<span class="flex min-w-0 items-center gap-2 text-base">
+							<span
+								class="size-3 shrink-0 rounded-full border border-black"
+								style:background-color={workingNote.color}
+							></span>
+							{#if workingNote.priority}
+								<span
+									class="shrink-0 font-bold {workingNote.priority === 'low'
+										? 'text-blue-700'
+										: workingNote.priority === 'medium'
+											? 'text-amber-600'
+											: 'text-red-600'}"
+								>
+									{workingNote.priority === 'low'
+										? 'Low'
+										: workingNote.priority === 'medium'
+											? 'Medium'
+											: 'High'}
+								</span>
+							{/if}
+							{#if workingNote.priority && workingNote.dueDateTimestamp}
+								<span class="shrink-0 text-gray-400">·</span>
+							{/if}
+							{#if workingNote.dueDateTimestamp}
+								<span
+									class="truncate {isDueDatePast(
+										workingNote.dueDateTimestamp,
+										workingNote.dueDateHasTime,
+										new Date()
+									)
+										? 'text-red-500'
+										: ''}"
+								>
+									{formatDueDate(workingNote.dueDateTimestamp, workingNote.dueDateHasTime, $now)}
+								</span>
+							{/if}
+							<svg
+								class="size-4 shrink-0 transition-transform {settingsExpanded ? 'rotate-180' : ''}"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="m6 9 6 6 6-6" />
+							</svg>
+						</span>
+					</button>
+				{/if}
+				{#if isWide.current || settingsExpanded}
+					<div
+						id="note-settings-panel"
+						class="flex max-h-[45%] w-full shrink-0 flex-col gap-1 overflow-y-auto border-gray-500 pl-4 font-main text-xl sm:max-h-none sm:w-5/6 sm:shrink sm:overflow-hidden sm:border-l-2 md:w-2/3 lg:w-1/2 xl:w-2/5 2xl:w-1/3"
+					>
+						<div
+							class="space-y-2 overflow-x-hidden overflow-y-auto *:flex *:flex-row *:gap-3 sm:space-y-0 sm:*:flex-col sm:*:gap-0"
+						>
+							<div>
+								<span class="mb-1 block">Project</span>
+								<div class="relative">
+									<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2">📁</span>
+									<select
+										bind:value={noteProjectId}
+										disabled={readOnly}
+										class="doodle-border w-full cursor-pointer bg-panel pr-4 pl-10 disabled:appearance-none"
+									>
+										{#each projectStore.projects as project (project.id)}
+											<option value={project.id}>{project.name}</option>
+										{/each}
+									</select>
+								</div>
+							</div>
+							<div>
+								<span class="mb-1 block">Color</span>
+								<div class="flex gap-1 p-1">
+									{#if !readOnly}
+										<div class="grid grid-cols-[repeat(4,auto)_auto] justify-start gap-2">
+											{#each DEFAULT_MENU_COLORS as paletteColor (paletteColor)}
+												<button
+													type="button"
+													class="size-9 rounded-xl border-2 border-black transition-all hover:scale-110 active:scale-100 dark:border-white"
+													style:background-color={paletteColor}
+													class:border-4={workingNote.color === paletteColor}
+													onclick={() => (workingNote.color = paletteColor)}
+													title="Select color {paletteColor}"
+												></button>
+											{/each}
+	
+											<label
+												class="relative col-start-5 row-span-2 row-start-1 flex w-9 cursor-pointer items-center justify-center rounded-xl border-2 border-border-main transition-all hover:scale-105 active:scale-100"
+												class:border-dashed={!isCustomColor}
+												class:hover:bg-black={!isCustomColor}
+												class:border-4={isCustomColor}
+												style:background-color={isCustomColor ? workingNote.color : 'transparent'}
+												title="Pick a custom color"
+											>
+												<span
+													class="text-xl font-bold"
+													style:color={isCustomColor
+														? textColorFromHex(workingNote.color)
+														: 'var(--text-main)'}
+												>
+													+
+												</span>
+												<input
+													type="color"
+													bind:value={workingNote.color}
+													class="absolute inset-0 size-full cursor-pointer opacity-0"
+												/>
+											</label>
+										</div>
+									{:else}
+										<button
+											type="button"
+											disabled={true}
+											class="pointer-events-none size-10 rounded-xl border-2 border-black transition-all"
+											style:background-color={workingNote.color}
+											title="Color {workingNote.color}"
+										>
+										</button>
+									{/if}
+								</div>
+							</div>
+	
+							<div>
+								<span class="mb-1 block">Due Date</span>
+								<button
+									disabled={readOnly}
+									class="doodle-border flex w-full items-center justify-center gap-2 bg-panel py-2 disabled:pointer-events-none"
+									onclick={() => (showDatePicker = true)}
+								>
+									{#if workingNote.dueDateTimestamp}
+										<span
+											class={isDueDatePast(
+												workingNote.dueDateTimestamp,
+												workingNote.dueDateHasTime,
+												new Date()
+											)
+												? 'text-red-500'
+												: ''}
+										>
+											{formatDueDate(workingNote.dueDateTimestamp, workingNote.dueDateHasTime, $now)}
+										</span>
+									{:else if !readOnly}
+										<span class="text-gray-400">Set Date...</span>
+									{:else}
+										<span class="text-gray-400">No Due Date</span>
+									{/if}
+								</button>
+							</div>
+							<div>
+								<span class="mb-1 block"
+									>{readOnly && !workingNote.priority ? 'No Priority' : 'Priority'}</span
+								>
+								<div class="flex w-full items-center gap-2 font-main text-2xl">
+									<button
+										class="doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
+										'low'
+											? 'bg-blue-100 text-blue-800'
+											: readOnly
+												? 'hidden'
+												: 'bg-panel'}"
+										disabled={readOnly}
+										onclick={() => {
+											workingNote.priority = workingNote.priority === 'low' ? null : 'low';
+										}}>Low</button
+									>
+									<button
+										class=" doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
+										'medium'
+											? 'bg-amber-100 text-amber-800'
+											: readOnly
+												? 'hidden'
+												: 'bg-panel'}"
+										disabled={readOnly}
+										onclick={() => {
+											workingNote.priority = workingNote.priority === 'medium' ? null : 'medium';
+										}}>Medium</button
+									>
+									<button
+										class=" doodle-border flex-1 disabled:pointer-events-none {workingNote.priority ===
+										'high'
+											? 'bg-red-100 text-red-800'
+											: readOnly
+												? 'hidden'
+												: 'bg-panel'}"
+										disabled={readOnly}
+										onclick={() => {
+											workingNote.priority = workingNote.priority === 'high' ? null : 'high';
+										}}>High</button
+									>
+								</div>
+							</div>
+						</div>
+						<div class="mt-auto flex justify-end gap-3 border-t-2 border-gray-200 pt-2">
+							<button
+								class="mt-auto ml-auto w-full rounded-2xl bg-red-700 px-5 py-3 font-bold text-white sm:size-fit"
+								class:hidden={workingNote.id === ''}
+								onclick={async () => await handleDeleteNote()}>Delete</button
+							>
+						</div>
+					</div>
+				{/if}
+				{#if !isWide.current}
+					<div class="mt-auto flex shrink-0 justify-between border-t-2 border-gray-200 pt-4">
 						<button
 							class="rounded-2xl border-2 border-black bg-panel px-6 py-2 font-bold transition-transform active:translate-y-1"
 							type="button"

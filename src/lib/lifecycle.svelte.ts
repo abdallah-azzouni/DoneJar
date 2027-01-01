@@ -1,6 +1,5 @@
 import { isReplicating, startReplication, stopReplication } from '$lib/sb/replication.svelte';
 import { getAppState, UserState } from '$lib/stores/appState.svelte';
-import { onlineState, resetOnlineState, initOnlineState } from './stores/onlineState.svelte';
 import { clearDatabase } from '$lib/db/dal';
 import { initDb, isDbReady, isDbLoading, isDbFailed, resetDb } from '$lib/db/db.svelte';
 import { projectStore } from './stores/projects.svelte';
@@ -20,13 +19,12 @@ export function initLifecycle() {
 		const replicating = isReplicating();
 		const userId = sessionStore.current?.user?.id;
 		const validSession = userSessionsStore.isValid;
-		const isOnline = onlineState.value;
 
 		if (dev) {
 			untrack(() => {
 				console.table({
 					'Lifecycle State': state,
-					'Online State / Claim': { isOnline, claim: online.current },
+					'Online State': online.current,
 					'DB Ready': dbReady,
 					'DB Loading': dbLoading,
 					'Is Replicating': replicating,
@@ -46,7 +44,6 @@ export function initLifecycle() {
 			}
 
 			projectStore.reset();
-			resetOnlineState();
 
 			(async () => {
 				try {
@@ -70,15 +67,11 @@ export function initLifecycle() {
 		} else if ((state === UserState.LOGGED_IN || state === UserState.GUEST_LOCAL) && !cleaning) {
 			if (!dbReady) initDb();
 
-			if (state === UserState.LOGGED_IN && !onlineState.isReady) {
-				initOnlineState();
-			}
-
 			if (dbReady) {
 				projectStore.init();
 
 				if (state === UserState.LOGGED_IN && userId) {
-					if (isOnline) {
+					if (online.current) {
 						userSessionsStore.initialize(userId);
 						if (userSessionsStore.isReady) {
 							if (!validSession) sessionStore.current = null;
@@ -95,7 +88,7 @@ export function initLifecycle() {
 				}
 			}
 
-			if (dbReady && state === UserState.LOGGED_IN && !replicating && isOnline) {
+			if (dbReady && state === UserState.LOGGED_IN && !replicating && online.current) {
 				startReplication();
 			}
 		}

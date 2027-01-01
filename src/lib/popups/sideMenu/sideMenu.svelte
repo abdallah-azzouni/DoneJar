@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getAppState, UserState } from '$lib/stores/appState.svelte';
-	import { onlineState } from '$lib/stores/onlineState.svelte';
+	import { online } from 'svelte/reactivity/window';
 	import { sessionStore } from '$lib/stores/currentUser.svelte';
 	import { type Profile } from '$lib/types';
 	import { supabase } from '$lib/sb/sb';
@@ -20,15 +20,17 @@
 
 	const profileId = 4;
 
-	const disabledIds = $derived(
-		getAppState() !== UserState.LOGGED_IN || !onlineState.value ? [3] : []
-	);
+	const disabledIds = $derived(getAppState() !== UserState.LOGGED_IN || !online.current ? [3] : []);
 	$effect(() => {
 		sideMenuRows.map((row) => {
 			row.items.map((item) => {
 				if (item.id === 3) {
 					item.label =
-						getAppState() !== UserState.LOGGED_IN ? 'Feedback 💬 (Login Required)' : 'Feedback 💬';
+						getAppState() !== UserState.LOGGED_IN
+							? 'Feedback 💬 (Login Required)'
+							: online.current
+								? 'Feedback 💬'
+								: 'Feedback 💬 (No Network)';
 				}
 			});
 		});
@@ -36,13 +38,13 @@
 
 	let profile: Profile = $state({
 		id: '???',
-		display_name: '???',
+		display_name: 'Profile',
 		email: '???',
 		created_at: '???'
 	});
 
 	async function fetchProfileData() {
-		if (getAppState() === UserState.LOGGED_IN && onlineState.value) {
+		if (getAppState() === UserState.LOGGED_IN && online.current) {
 			const { data, error } = await supabase
 				.from('profiles')
 				.select('id, display_name, email, created_at')
@@ -58,7 +60,7 @@
 	}
 
 	$effect(() => {
-		if (getAppState() === UserState.LOGGED_IN && onlineState.value) {
+		if (getAppState() === UserState.LOGGED_IN && online.current) {
 			fetchProfileData();
 		}
 	});
@@ -92,7 +94,7 @@
 	{/each}
 	<hr class="my-4 mt-auto border-2 border-dashed border-gray-300" />
 
-	{#if getAppState() === UserState.LOGGED_IN && onlineState.value}
+	{#if getAppState() === UserState.LOGGED_IN}
 		<button
 			class="doodle-border mb-4 flex w-full shrink-0 items-center gap-4 rounded-lg bg-panel p-1.5 text-left font-main text-xl"
 			onclick={() => {

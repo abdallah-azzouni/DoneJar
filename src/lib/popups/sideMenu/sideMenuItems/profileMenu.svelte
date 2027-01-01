@@ -379,10 +379,10 @@
 							<p class="mb-2 text-xs font-bold tracking-wider text-gray-400 uppercase">
 								Active Devices
 							</p>
-							{#if !userSessionsStore.isReady}
+							{#if userSessionsStore.isFailed}
+								<p class="text-xs text-red-600">Couldn't load devices. Retrying…</p>
+							{:else if !userSessionsStore.isReady}
 								<p class="py-1 text-xs text-gray-400">Loading devices...</p>
-							{:else if userSessionsStore.error}
-								<p class="text-xs text-red-600">Error: {userSessionsStore.error}</p>
 							{:else if userSessionsStore.allSessions.length === 0}
 								<p class="text-xs text-gray-500">No active sessions found.</p>
 							{:else}

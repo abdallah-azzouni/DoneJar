@@ -21,6 +21,7 @@ let error = $state<string | null>(null);
 
 let channel: RealtimeChannel | null = null;
 let currentUserId: string | null = null;
+let generation = 0;
 
 const isValid = $derived.by(() => {
 	const myId = currentSessionId();
@@ -30,7 +31,17 @@ const isValid = $derived.by(() => {
 async function initialize(userId: string) {
 	if (currentUserId === userId) return;
 
+	const gen = ++generation;
 	currentUserId = userId;
+
+	while (gen === generation) {
+		if (await loadSessions(userId, gen)) return;
+		await new Promise((resolve) => setTimeout(resolve, 30000));
+	}
+}
+
+async function loadSessions(userId: string, gen: number): Promise<boolean> {
+	if (gen !== generation) return false;
 
 	try {
 		const { data, error: fetchError } = await supabase
@@ -39,13 +50,12 @@ async function initialize(userId: string) {
 			.eq('user_id', userId)
 			.order('created_at', { ascending: false });
 
+		if (gen !== generation) return false;
+
 		if (fetchError) {
-			error = fetchError.message;
-			isReady = false;
-			isFailed = true;
-			notify(failure('Having trouble loading? Try refreshing the page.'), Infinity);
-			currentUserId = null;
-			return;
+			console.error('Error loading user sessions:', fetchError);
+			handleFailure(fetchError.message);
+			return false;
 		}
 
 		if (data) sessions = data as UserSession[];
@@ -75,13 +85,23 @@ async function initialize(userId: string) {
 
 		isReady = true;
 		isFailed = false;
+		error = null;
+		return true;
 	} catch (err) {
+		if (gen !== generation) return false;
 		console.error('Error initializing user sessions store:', err);
-		isReady = false;
-		isFailed = true;
-		notify(failure('Having trouble loading? Try refreshing the page.'), Infinity);
-		currentUserId = null;
-		return;
+		handleFailure(err instanceof Error ? err.message : String(err));
+		return false;
+	}
+}
+
+function handleFailure(message: string) {
+	error = message;
+	isReady = false;
+	const firstFailure = !isFailed;
+	isFailed = true;
+	if (firstFailure) {
+		notify(failure('Having trouble loading. Retrying…'));
 	}
 }
 
@@ -100,6 +120,7 @@ async function kickDevice(sessionId: string) {
 }
 
 function reset() {
+	generation++;
 	if (channel) {
 		supabase.removeChannel(channel);
 		channel = null;

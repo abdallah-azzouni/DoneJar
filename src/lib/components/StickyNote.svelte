@@ -81,7 +81,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-	class="flex w-full flex-col select-none"
+	class="mx-auto flex w-full max-w-36 flex-col select-none"
 	oncontextmenu={(e) => {
 		e.preventDefault();
 		e.stopPropagation();
@@ -104,6 +104,7 @@
 			}}>📌</button
 		>
 		<button
+			class="w-full"
 			onclick={(e) => {
 				e.stopPropagation();
 				openNoteMenu(note);
